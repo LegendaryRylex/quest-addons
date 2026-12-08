@@ -1,0 +1,17 @@
+package dev.rylex.questaddons.client;
+
+import dev.ftb.mods.ftbquests.quest.Quest;
+import org.jetbrains.annotations.Nullable;
+
+public interface DescriptionEditor {
+    @Nullable
+    Quest questaddons$previewQuest();
+
+    void questaddons$fixJson();
+
+    void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY);
+
+    void questaddons$addSnippet(DescriptionSnippet snippet);
+
+    EditorButtonRow questaddons$buttonRow();
+}
