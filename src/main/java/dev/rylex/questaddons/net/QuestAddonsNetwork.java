@@ -14,6 +14,8 @@ public final class QuestAddonsNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1").optional();
         registrar.playToServer(GiveSmartFilter.TYPE, GiveSmartFilter.STREAM_CODEC, GiveSmartFilter::handle);
+        registrar.playToServer(ClaimRewardChoice.TYPE, ClaimRewardChoice.STREAM_CODEC, ClaimRewardChoice::handle);
+        registrar.playToClient(OpenRewardChoice.TYPE, OpenRewardChoice.STREAM_CODEC, OpenRewardChoice::handle);
         registrar.playToClient(ThroughputSync.TYPE, ThroughputSync.STREAM_CODEC, ThroughputSync::handle);
     }
 }

@@ -1,0 +1,253 @@
+package dev.rylex.questaddons.client;
+
+import dev.architectury.networking.NetworkManager;
+import dev.ftb.mods.ftblibrary.config.ConfigCallback;
+import dev.ftb.mods.ftblibrary.config.ConfigGroup;
+import dev.ftb.mods.ftblibrary.config.ConfigValue;
+import dev.ftb.mods.ftblibrary.config.ui.EditConfigScreen;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.icon.Icon;
+import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.ui.Widget;
+import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+import dev.ftb.mods.ftbquests.client.gui.CustomToast;
+import dev.ftb.mods.ftbquests.net.EditObjectMessage;
+import dev.ftb.mods.ftbquests.quest.Quest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+
+public final class QuickEditProperties {
+    private static final String ANCHOR_KEY = "ftbquests.gui.bulk_change_size";
+    private static final String ROOT_ID = "ftbquests";
+    private static final Set<String> SHARED = Set.of(
+            "disable_toast",
+            "appearance.shape",
+            "appearance.size",
+            "appearance.min_width",
+            "appearance.icon_scale",
+            "appearance.preset",
+            "visibility.hide_until_deps_complete",
+            "visibility.hide_until_deps_visible",
+            "visibility.invisible",
+            "visibility.invisible_until_tasks",
+            "visibility.hide_details_until_startable",
+            "visibility.hide_text_until_complete",
+            "visibility.hide_lock_icon",
+            "dependencies.dependency_requirement",
+            "dependencies.min_required_dependencies",
+            "dependencies.hide_dependency_lines",
+            "dependencies.hide_dependent_lines",
+            "dependencies.max_completable_dependents",
+            "misc.disable_jei",
+            "misc.can_repeat",
+            "misc.repeat_cooldown",
+            "misc.optional",
+            "misc.ignore_reward_blocking",
+            "misc.progression_mode",
+            "misc.require_sequential_tasks");
+
+    private QuickEditProperties() {}
+
+    public static void insertInto(List<ContextMenuItem> menu, Quest clicked, List<Quest> selected, Runnable screen) {
+        int anchor = MenuAnchors.indexOf(menu, ANCHOR_KEY);
+        if (anchor >= 0 && !selected.isEmpty()) {
+            menu.add(
+                    anchor + 1,
+                    new ContextMenuItem(
+                            Component.translatable("questaddons.gui.quick_edit", selected.size()),
+                            Icons.SETTINGS,
+                            button -> open(clicked, selected, screen)));
+        }
+    }
+
+    private static void open(Quest clicked, List<Quest> selected, Runnable screen) {
+        Quest base = selected.contains(clicked) ? clicked : selected.getFirst();
+        List<Tracked<?>> tracked = new ArrayList<>();
+        Component title = Component.translatable("questaddons.gui.quick_edit_title", selected.size());
+        ConfigGroup root =
+                new ConfigGroup(ROOT_ID, accepted -> {
+                    if (accepted) {
+                        apply(selected, tracked);
+                    }
+                    screen.run();
+                }) {
+                    @Override
+                    public Component getName() {
+                        return title;
+                    }
+                };
+        ConfigGroup questGroup = base.createSubGroup(root);
+        base.fillConfigGroup(questGroup);
+        List<Map<String, ConfigValue<?>>> others = selected.stream()
+                .filter(quest -> quest != base)
+                .map(QuickEditProperties::valuesOf)
+                .toList();
+        keepShared(questGroup, questGroup.getPath() + ".", others, tracked);
+        new EditConfigScreen(root).openGui();
+    }
+
+    private static Map<String, ConfigValue<?>> valuesOf(Quest quest) {
+        ConfigGroup questGroup = quest.createSubGroup(new ConfigGroup(ROOT_ID));
+        quest.fillConfigGroup(questGroup);
+        Map<String, ConfigValue<?>> values = new HashMap<>();
+        collect(questGroup, questGroup.getPath() + ".", values);
+        return values;
+    }
+
+    private static void collect(ConfigGroup group, String prefix, Map<String, ConfigValue<?>> values) {
+        group.getValues().forEach(value -> values.put(value.getPath().substring(prefix.length()), value));
+        group.getSubgroups().forEach(sub -> collect(sub, prefix, values));
+    }
+
+    private static void keepShared(
+            ConfigGroup group, String prefix, List<Map<String, ConfigValue<?>>> others, List<Tracked<?>> tracked) {
+        for (ConfigValue<?> value : List.copyOf(group.getValues())) {
+            String key = value.getPath().substring(prefix.length());
+            if (SHARED.contains(key)) {
+                tracked.add(track(group, value, key, others));
+            }
+        }
+        group.getValues().removeIf(value -> !(value instanceof Tracked));
+        group.getSubgroups().forEach(sub -> keepShared(sub, prefix, others, tracked));
+        group.getSubgroups()
+                .removeIf(sub -> sub.getValues().isEmpty() && sub.getSubgroups().isEmpty());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> Tracked<T> track(
+            ConfigGroup group, ConfigValue<T> value, String key, List<Map<String, ConfigValue<?>>> others) {
+        boolean mixed = others.stream()
+                .map(values -> values.get(key))
+                .anyMatch(other -> other != null && !value.isEqual(value.getValue(), (T) other.getValue()));
+        Tracked<T> tracked = new Tracked<>(value, key, mixed);
+        group.add(value.id, tracked, value.getValue(), ignored -> {}, value.getDefaultValue());
+        return tracked;
+    }
+
+    private static void apply(List<Quest> quests, List<Tracked<?>> tracked) {
+        List<Tracked<?>> touched =
+                tracked.stream().filter(value -> value.touched).toList();
+        if (touched.isEmpty()) {
+            return;
+        }
+        for (Quest quest : quests) {
+            Map<String, ConfigValue<?>> values = valuesOf(quest);
+            touched.forEach(value -> value.transferTo(values.get(value.key)));
+        }
+        NetworkManager.sendToServer(EditObjectMessage.forQuestObjects(quests));
+        Minecraft.getInstance()
+                .getToasts()
+                .addToast(new CustomToast(
+                        Component.translatable("ftbquests.questaddons"),
+                        Icons.CHECK,
+                        Component.translatable(
+                                touched.size() == 1
+                                        ? "questaddons.gui.quick_edit_done_one"
+                                        : "questaddons.gui.quick_edit_done",
+                                touched.size(),
+                                quests.size())));
+    }
+
+    private static final class Tracked<T> extends ConfigValue<T> {
+        private static final Component MIXED =
+                Component.translatable("questaddons.gui.quick_edit_mixed").withStyle(ChatFormatting.ITALIC);
+
+        private final ConfigValue<T> original;
+        private final String key;
+        private final boolean mixed;
+        private boolean touched;
+
+        private Tracked(ConfigValue<T> original, String key, boolean mixed) {
+            this.original = original;
+            this.key = key;
+            this.mixed = mixed;
+        }
+
+        @SuppressWarnings("unchecked")
+        private void transferTo(ConfigValue<?> target) {
+            if (target != null) {
+                ConfigValue<T> typed = (ConfigValue<T>) target;
+                typed.setValue(original.copy(original.getValue()));
+                typed.applyValue();
+            }
+        }
+
+        private boolean showsMixed() {
+            return mixed && !touched;
+        }
+
+        @Override
+        public T getValue() {
+            return original.getValue();
+        }
+
+        @Override
+        public void setValue(T value) {
+            original.setValue(value);
+        }
+
+        @Override
+        public boolean isEqual(T first, T second) {
+            return original.isEqual(first, second);
+        }
+
+        @Override
+        public T copy(T value) {
+            return original.copy(value);
+        }
+
+        @Override
+        public Color4I getColor(T value) {
+            return showsMixed() ? Color4I.GRAY : original.getColor(original.getValue());
+        }
+
+        @Override
+        public Component getStringForGUI(T value) {
+            return showsMixed() ? MIXED : original.getStringForGUI(original.getValue());
+        }
+
+        @Override
+        public Icon getIcon(T value) {
+            return original.getIcon(original.getValue());
+        }
+
+        @Override
+        public String getNameKey() {
+            return original.getNameKey();
+        }
+
+        @Override
+        public String getTooltip() {
+            return original.getTooltip();
+        }
+
+        @Override
+        public boolean getCanEdit() {
+            return original.getCanEdit();
+        }
+
+        @Override
+        public void addInfo(TooltipList list) {
+            original.addInfo(list);
+        }
+
+        @Override
+        public void onClicked(Widget clicked, MouseButton button, ConfigCallback callback) {
+            original.onClicked(clicked, button, (EnumOptionMenu.PickCallback) accepted -> {
+                touched |= accepted;
+                callback.save(accepted);
+            });
+        }
+
+        @Override
+        public void applyValue() {}
+    }
+}

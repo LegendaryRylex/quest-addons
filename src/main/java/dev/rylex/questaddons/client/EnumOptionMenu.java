@@ -16,6 +16,8 @@ public final class EnumOptionMenu {
 
     private EnumOptionMenu() {}
 
+    public interface PickCallback extends ConfigCallback {}
+
     public static <E> boolean tryOpen(EnumConfig<E> config, Widget anchor, ConfigCallback callback) {
         if (config.nameMap == Tristate.NAME_MAP
                 || config.nameMap.values.size() > SEARCH_SCREEN_THRESHOLD
@@ -29,7 +31,7 @@ public final class EnumOptionMenu {
             options.add(new ContextMenuItem(
                     config.nameMap.getDisplayName(option),
                     option.equals(config.getValue()) ? Icons.CHECK : Icon.empty(),
-                    button -> callback.save(config.setCurrentValue(option))));
+                    button -> callback.save(config.setCurrentValue(option) || callback instanceof PickCallback)));
         }
         OptionMenu.openBelow(anchor, options);
         return true;
