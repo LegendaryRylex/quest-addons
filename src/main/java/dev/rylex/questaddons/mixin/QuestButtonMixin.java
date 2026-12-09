@@ -16,6 +16,7 @@ import dev.rylex.questaddons.client.ClearRewardTypeFromAll;
 import dev.rylex.questaddons.client.ClickGestureGuard;
 import dev.rylex.questaddons.client.DependencyHighlight;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
+import dev.rylex.questaddons.client.QuickEditProperties;
 import dev.rylex.questaddons.client.SmartFilterFromQuest;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +73,7 @@ public abstract class QuestButtonMixin {
                             target =
                                     "Ldev/ftb/mods/ftblibrary/client/gui/widget/BaseScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/client/gui/widget/ContextMenu;"))
     private List<ContextMenuItem> questaddons$addChangeShapeForAll(List<ContextMenuItem> menu) {
+        QuickEditProperties.insertInto(menu, quest, List.copyOf(questScreen.getSelectedQuests()), questScreen);
         ChangeShapeForAll.insertInto(menu, quest, List.copyOf(questScreen.getSelectedQuests()));
         ClearRewardTypeFromAll.insertInto(menu, List.copyOf(questScreen.getSelectedQuests()));
         SmartFilterFromQuest.insertInto(menu, quest);

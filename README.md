@@ -45,6 +45,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 - **Grid scale snapping.** Moved quests snap to the quest book's Grid Scale, whatever their size.
 - **Arrow keys** move quest selection without having to pick them up first.
+- **Quick Edit Properties.** Right-click a selected quest to change shape, size, visibility, dependency, dependency line and misc settings on every selected quest at once. A setting the quests don't share reads Mixed.
 - **Change Shape for All.** Right-click a selected quest to give every selected quest the same shape.
 - **Clear one reward type.** Right-click a selected quest and pick Clear rewards from all to get a menu with All and each reward type the selection has, so you can remove just one type.
 - **Option menus.** Settings with more than two choices, such as Shape or Visual Preset, open a menu of every option when clicked instead of cycling through them.
@@ -52,6 +53,10 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Toggle Optional.** Hover a task or quest and press the key to make it optional or required.
 - **Split View.** Open a second chapter side by side or stacked, with both halves editable. It stays open through a trip to the recipe viewer.
 - **Give Smart Filter.** Right-click a quest to get an FTB Filter System smart filter matching its item tasks. From your inventory, the Smart Filter key matches your hotbar, or your whole inventory with Shift.
+
+### Commands
+
+- **Give rewards.** `/ftbquests give_reward <players>` hands out the reward types no other command can: `currency <amount>`, `roll <table> [rolls]`, `all <table>`, `choice <table>`, or `reward <id>` for any reward in the quest book, without completing its quest. A choice opens a screen to pick from. Closed without a pick, it leaves a Choose link in chat and opens again on the next login.
 
 ### Quest reviews
 
@@ -107,7 +112,7 @@ All start on except Client Only.
 
 - **Show Search Bar**, **Outline Quest on Go to Linked Quest** and **Quest Link Outline Seconds** are under Quest Addons in FTB Quests' client settings.
 - **Bucket Opens Fluid Recipes** is set for the whole pack in `config/questaddons-client.toml`, and per item task as Default, True or False.
-- **Client Only** in `config/questaddons-client.toml` makes the mod act as it does on a server without it, which it detects on its own. The Throughput task cannot be added, and the per-task Bucket Opens Fluid Recipes setting is hidden while the pack-wide one still applies. Give Smart Filter still works with FTB Filter System on the server: in creative it goes into your inventory, as an op it runs `/give`, and otherwise it copies the filter text.
+- **Client Only** in `config/questaddons-client.toml` makes the mod act as it does on a server without it, which it detects on its own. The Throughput task cannot be added, and the per-task Bucket Opens Fluid Recipes setting is hidden while the pack-wide one still applies. Give Smart Filter still works with FTB Filter System on the server: in creative it goes into your inventory, as an op it runs `/give`, and otherwise it copies the filter text. `/ftbquests give_reward` needs the mod on the server, and a choice also needs it on the player's client.
 - **JSON Fixer rules** in `config/questaddons/json_fixer.json` add a pack's own find-and-replace rules (`"find"`, `"replace"`, and `"regex": true` for a pattern), and add or remove the keys the fixer reads as a click value. They apply on top of the built-in rules.
 
 ## Optional mods

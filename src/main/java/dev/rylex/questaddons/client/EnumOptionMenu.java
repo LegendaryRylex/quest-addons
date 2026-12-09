@@ -29,7 +29,10 @@ public final class EnumOptionMenu {
             options.add(new ContextMenuItem(
                     config.nameMap.getDisplayName(option),
                     option.equals(config.getValue()) ? Icons.CHECK : Icon.empty(),
-                    button -> callback.save(config.updateValue(option))));
+                    button -> {
+                        config.updateValue(option);
+                        callback.save(true);
+                    }));
         }
         OptionMenu.openBelow(anchor, options);
         return true;
