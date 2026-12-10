@@ -53,10 +53,16 @@ public final class EditorButtonRow extends Panel {
                 this,
                 (reason.isPresent() ? icon.withColor(Color4I.GRAY) : icon).withPadding(2),
                 reason.isEmpty(),
-                button -> editor.questaddons$insert(insert, button.getX(), button.getY() + button.height),
+                (button, mouse) -> editor.questaddons$insert(
+                        insert, button.getX(), button.getY() + button.height, mouse.isRight()),
                 QuestAddonsKeys.insert(insert),
-                Stream.concat(Stream.of(insert.title(), insert.tooltip()), reason.stream())
-                        .toArray(Component[]::new)));
+                () -> {
+                    boolean editing = editor.questaddons$cursorLine()
+                            .filter(insert::edits)
+                            .isPresent();
+                    return Stream.concat(Stream.of(insert.title(editing), insert.tooltip(editing)), reason.stream())
+                            .toList();
+                }));
     }
 
     @Override

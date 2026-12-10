@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/tint_fleur.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 7,
+    "height": 3
+  },
+  "middle": {
+    "x": 7,
+    "y": 0,
+    "width": 17,
+    "height": 13
+  },
+  "section": {
+    "x": 0,
+    "y": 13,
+    "width": 24,
+    "height": 3,
+    "left": 1,
+    "right": 3
+  }
+}

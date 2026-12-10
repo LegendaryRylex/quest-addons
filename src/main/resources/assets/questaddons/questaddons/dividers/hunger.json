@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/hunger.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 4,
+    "height": 1
+  },
+  "middle": {
+    "x": 4,
+    "y": 0,
+    "width": 13,
+    "height": 13
+  },
+  "section": {
+    "x": 0,
+    "y": 13,
+    "width": 22,
+    "height": 1,
+    "left": 1,
+    "right": 1
+  }
+}

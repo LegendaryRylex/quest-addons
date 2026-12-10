@@ -1,5 +1,6 @@
 package dev.rylex.questaddons;
 
+import dev.rylex.questaddons.client.DividerDesigns;
 import dev.rylex.questaddons.client.ExtendedImage;
 import dev.rylex.questaddons.client.FixerRules;
 import dev.rylex.questaddons.client.QuestAddonsConfig;
@@ -31,6 +32,7 @@ public final class QuestAddons {
             ServerSupport.init(modBus);
             RewardChoiceClient.init();
             ExtendedImage.register();
+            DividerDesigns.register(modBus);
             container.registerConfig(ModConfig.Type.CLIENT, PackConfig.SPEC);
             FixerRules.ensureFile();
         }

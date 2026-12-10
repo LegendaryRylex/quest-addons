@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/iron.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 8,
+    "height": 5
+  },
+  "middle": {
+    "x": 8,
+    "y": 0,
+    "width": 17,
+    "height": 9
+  },
+  "section": {
+    "x": 0,
+    "y": 9,
+    "width": 26,
+    "height": 5,
+    "left": 0,
+    "right": 4
+  }
+}

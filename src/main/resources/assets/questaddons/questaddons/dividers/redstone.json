@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/redstone.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 12,
+    "height": 3
+  },
+  "middle": {
+    "x": 12,
+    "y": 0,
+    "width": 7,
+    "height": 13
+  },
+  "section": {
+    "x": 0,
+    "y": 13,
+    "width": 24,
+    "height": 3,
+    "left": 0,
+    "right": 3
+  }
+}

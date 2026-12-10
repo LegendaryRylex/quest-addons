@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/tint_feather.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 4,
+    "height": 3
+  },
+  "middle": {
+    "x": 4,
+    "y": 0,
+    "width": 13,
+    "height": 13
+  },
+  "section": {
+    "x": 0,
+    "y": 13,
+    "width": 24,
+    "height": 3,
+    "left": 2,
+    "right": 2
+  }
+}

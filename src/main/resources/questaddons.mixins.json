@@ -54,6 +54,7 @@
     "TaskAccessor",
     "TaskButtonAccessor",
     "TaskButtonMixin",
+    "TextUtilsDividerMixin",
     "ViewQuestPanelAccessor",
     "ViewQuestPanelMixin"
   ],

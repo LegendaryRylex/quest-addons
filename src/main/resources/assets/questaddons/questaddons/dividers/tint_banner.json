@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/tint_banner.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 4,
+    "height": 3
+  },
+  "middle": {
+    "x": 4,
+    "y": 0,
+    "width": 31,
+    "height": 9
+  },
+  "section": {
+    "x": 0,
+    "y": 9,
+    "width": 23,
+    "height": 3,
+    "left": 1,
+    "right": 2
+  }
+}

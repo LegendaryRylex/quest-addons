@@ -21,7 +21,6 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 ### Dependencies
 
-- **Outline dependencies on the map.** Right-click the View Dependencies arrow to outline them in each quest's own shape, including chapters and chapter groups that hold one. Right-click again to clear.
 - **Outline on Go to Linked Quest.** Go to Linked Quest outlines the quest it takes you to for 3 seconds.
 
 ### Pinned quests
@@ -42,7 +41,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 - **Grid scale snapping.** Moved quests snap to the quest book's Grid Scale, whatever their size.
 - **Arrow keys** move the selected quests without picking them up first.
-- **Quick Edit Properties.** Right-click a selected quest to change shape, size, visibility, dependency, dependency line and misc settings on every selected quest at once. A setting the quests don't share reads Mixed.
+- **Quick Edit Properties.** Right-click a selected quest to edit the settings of every selected quest at once: shape, size, visibility, dependencies, dependency lines and misc. A setting the quests don't share reads Mixed.
 - **Change Shape for All.** Right-click a selected quest to give every selected quest the same shape.
 - **Clear one reward type.** Right-click a selected quest and pick Clear rewards from all to get a menu with All and each reward type the selection has, so you can remove just one type.
 - **Option menus.** Settings with more than two choices, such as Shape or Visual Preset, open a menu of every option when clicked instead of cycling through them.
@@ -53,7 +52,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 ### Commands
 
-- **Give rewards.** `/ftbquests give_reward <players>` hands out the reward types no other command can: `currency <amount>`, `roll <table> [rolls]`, `all <table>`, `choice <table>`, or `reward <id>` for any reward in the quest book, without completing its quest. A choice opens a screen to pick from. Closed without a pick, it leaves a Choose link in chat and opens again on the next login.
+- **Give rewards.** `/ftbquests give_reward <players>` gives rewards without completing a quest. It takes `currency <amount>`, `roll <table> [rolls]`, `all <table>`, `choice <table>`, or `reward <id>` for any reward in the quest book. A choice opens a screen to pick from. Close it without picking and a Choose link stays in chat. The screen also opens again on the next login.
 
 ### Quest reviews
 
@@ -65,10 +64,9 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Insert buttons** for keybindings, command links, copy links, fonts, inline and side images, and GuideMe and Patchouli links. Links, tooltips and formatting wrap the selected text, even inside existing JSON text. A selection over several lines wraps each line on its own. Quest, GuideMe and Patchouli links come with a Go to hover.
 - **Fonts** come from a list that previews each one.
 - **Add Note and Add Tip** put `&eNote&r: ` or `&7&o` at the cursor.
-- **Search by mod.** Type `@` and a mod ID or name in the search box of the keybind, font, GuideMe, Patchouli, Recipe Type and Recipe ID menus to list only that mod's entries, as in JEI. Add more words to narrow it down, such as `@jei bookmark`.
-- **Themed preview.** The preview uses the quest's chapter and pack theme, so it looks the way the quest will.
-- **Recipe Type and Recipe ID** in item and fluid settings only list what makes that item or fluid, each type with its machine's icon. Leave Recipe ID empty to link the whole type.
+- **Search by mod.** Type `@` and a mod ID or name in a menu's search box to list only that mod's entries, as in JEI. Add more words to narrow it down, such as `@jei bookmark`.
 - **JSON Fixer**, next to Convert to JSON, repairs broken JSON text lines: brackets, commas, quotes, unquoted keys, colons typed inside a key's quotes, colour names, old event formats and more. It turns codes like `&d` or `&#FF8800` into JSON styles, says what it changed, and selects the first line it couldn't fix.
+- **Dividers.** A `{@divider}` line draws a decorative line across the description, in a built-in design or one from a resource pack. The Insert Divider button sets its placement, width, colour, flip and sections, for both sides or each side on its own. On a line that already holds a divider, it edits that divider instead.
 
 ## Images in descriptions
 
@@ -108,12 +106,29 @@ All start on except Client Only.
 - **Show Search Bar**, **Outline Quest on Go to Linked Quest** and **Quest Link Outline Seconds** are under Quest Addons in FTB Quests' client settings.
 - **Bucket Opens Fluid Recipes** is set for the whole pack in `config/questaddons-client.toml`, and per item task as Default, True or False.
 - **Client Only** in `config/questaddons-client.toml` makes the mod act as it does on a server without it. It detects that server on its own. The Throughput task cannot be added, and the per-task Bucket Opens Fluid Recipes setting is hidden while the pack-wide one still applies. Give Smart Filter still works with FTB Filter System on the server: in creative it goes into your inventory, as an op it runs `/give`, and otherwise it copies the filter text. `/ftbquests give_reward` needs the mod on the server, and a choice also needs it on the player's client.
-- **JSON Fixer rules** in `config/questaddons/json_fixer.json` add a pack's own find-and-replace rules (`"find"`, `"replace"`, and `"regex": true` for a pattern), and add or remove the keys the fixer reads as a click value or a recipe action. They apply on top of the built-in rules.
 
 ## Optional mods
 
-- **JEI**: The Recipe Type and Recipe ID lists.
-- **FTB XMod Compat**: GuideMe and Patchouli links.
 - **GuideMe** and **Patchouli**: Their link buttons.
 - **FTB Filter System**: Smart filters (quest editing permission needed).
+
+## Only on Minecraft 1.21.1
+
+### Dependencies
+
+- **Outline dependencies on the map.** Right-click the View Dependencies arrow to outline them in each quest's own shape, including chapters and chapter groups that hold one. Right-click again to clear.
+
+### Description editor
+
+- **Themed preview.** The preview uses the quest's chapter and pack theme, so it looks the way the quest will.
+- **Recipe Type and Recipe ID** in item and fluid settings only list what makes that item or fluid, each type with its machine's icon. Leave Recipe ID empty to link the whole type.
+
+### Settings
+
+- **JSON Fixer rules** in `config/questaddons/json_fixer.json` add a pack's own find-and-replace rules (`"find"`, `"replace"`, and `"regex": true` for a pattern), and add or remove the keys the fixer reads as a click value or a recipe action. They apply on top of the built-in rules.
+
+### Optional mods
+
+- **JEI**: The Recipe Type and Recipe ID lists.
+- **FTB XMod Compat**: GuideMe and Patchouli links.
 - **NEI Features for JEI**: Its keys in the quest book.

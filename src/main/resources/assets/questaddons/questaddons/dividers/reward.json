@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/reward.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 10,
+    "height": 5
+  },
+  "middle": {
+    "x": 10,
+    "y": 0,
+    "width": 21,
+    "height": 15
+  },
+  "section": {
+    "x": 0,
+    "y": 15,
+    "width": 24,
+    "height": 5,
+    "left": 2,
+    "right": 2
+  }
+}

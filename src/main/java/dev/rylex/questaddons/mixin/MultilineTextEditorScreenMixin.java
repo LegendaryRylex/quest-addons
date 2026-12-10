@@ -26,12 +26,15 @@ import dev.rylex.questaddons.client.ElementInsertion;
 import dev.rylex.questaddons.client.FixerRules;
 import dev.rylex.questaddons.client.ImageInsertion;
 import dev.rylex.questaddons.client.InsertContext;
+import dev.rylex.questaddons.client.LineInsertion;
 import dev.rylex.questaddons.client.LinkHover;
 import dev.rylex.questaddons.client.PerLineWrap;
+import dev.rylex.questaddons.client.QuestWidth;
 import dev.rylex.questaddons.client.ToolbarElements;
 import dev.rylex.questaddons.client.TypedCharGuard;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -139,6 +142,9 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
             cir.setReturnValue(true);
             return;
         }
+        if (questaddons$insertContext != null && questaddons$insertContext.overlayOpen()) {
+            return;
+        }
         questaddons$buttonRow().pressedBy(key).ifPresent(button -> {
             button.onClicked(MouseButton.LEFT);
             TypedCharGuard.swallowNextChar();
@@ -175,11 +181,24 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     }
 
     @Override
-    public void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY) {
+    public Optional<String> questaddons$cursorLine() {
+        MultilineTextBox.StringExtents selected = textBox.getSelected();
+        String text = textBox.getText();
+        if (text.substring(selected.start(), selected.end()).indexOf('\n') >= 0) {
+            return Optional.empty();
+        }
+        int[] line = LineInsertion.bounds(text, selected.start());
+        return Optional.of(text.substring(line[0], line[1]));
+    }
+
+    @Override
+    public void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY, boolean fresh) {
         MultilineTextBox.StringExtents selected = textBox.getSelected();
         int start = selected.start();
         int end = selected.end();
         String selection = textBox.getText().substring(start, end);
+        Optional<String> cursorLine = questaddons$cursorLine();
+        int[] lineBounds = LineInsertion.bounds(textBox.getText(), start);
         textBox.setFocused(false);
         questaddons$insertContext = new InsertContext(
                 (BaseScreen) (Object) this,
@@ -188,7 +207,13 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                 selection.indexOf('\n') >= 0 ? "" : selection,
                 element -> questaddons$put(start, end, element),
                 (tag, atLineStart, placeholder) -> questaddons$putImage(start, tag, atLineStart, placeholder),
+                line -> questaddons$putLine(start, line),
                 () -> textBox.setFocused(true));
+        questaddons$insertContext.questWidth(QuestWidth.description(questaddons$previewQuest));
+        if (!fresh) {
+            cursorLine.ifPresent(line -> questaddons$insertContext.editLine(
+                    line, replacement -> questaddons$replaceLine(lineBounds[0], lineBounds[1], replacement)));
+        }
         insert.open(questaddons$insertContext);
     }
 
@@ -262,6 +287,26 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                                 FTBQuestsClient.holderLookup(),
                                 FixerRules.load().withoutReplacements())
                         .text());
+        textBox.setSelecting(false);
+        questaddons$setText(result.text());
+        textBox.seekCursor(Whence.ABSOLUTE, result.cursor());
+        textBox.setFocused(true);
+    }
+
+    private void questaddons$replaceLine(int start, int end, String line) {
+        String text = textBox.getText();
+        ElementInsertion.Result result =
+                LineInsertion.replace(text, Math.min(start, text.length()), Math.min(end, text.length()), line);
+        textBox.setSelecting(false);
+        questaddons$setText(result.text());
+        textBox.seekCursor(Whence.ABSOLUTE, result.cursor());
+        textBox.setFocused(true);
+    }
+
+    @Unique
+    private void questaddons$putLine(int start, String line) {
+        String text = textBox.getText();
+        ElementInsertion.Result result = LineInsertion.insert(text, start, line);
         textBox.setSelecting(false);
         questaddons$setText(result.text());
         textBox.seekCursor(Whence.ABSOLUTE, result.cursor());

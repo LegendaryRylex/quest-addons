@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/tint_shield.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 4,
+    "height": 5
+  },
+  "middle": {
+    "x": 4,
+    "y": 0,
+    "width": 11,
+    "height": 13
+  },
+  "section": {
+    "x": 0,
+    "y": 13,
+    "width": 24,
+    "height": 5,
+    "left": 1,
+    "right": 2
+  }
+}

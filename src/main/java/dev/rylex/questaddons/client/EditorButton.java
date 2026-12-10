@@ -8,15 +8,17 @@ import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public final class EditorButton extends SimpleTextButton {
-    private final Consumer<EditorButton> action;
+    private final BiConsumer<EditorButton, MouseButton> action;
     private final @Nullable KeyMapping hotkey;
-    private final List<Component> tooltip;
+    private final Supplier<List<Component>> tooltip;
     private final boolean enabled;
 
     public EditorButton(
@@ -31,10 +33,20 @@ public final class EditorButton extends SimpleTextButton {
             Consumer<EditorButton> action,
             @Nullable KeyMapping hotkey,
             Component... tooltip) {
+        this(panel, icon, enabled, (button, mouse) -> action.accept(button), hotkey, () -> List.of(tooltip));
+    }
+
+    public EditorButton(
+            Panel panel,
+            Icon icon,
+            boolean enabled,
+            BiConsumer<EditorButton, MouseButton> action,
+            @Nullable KeyMapping hotkey,
+            Supplier<List<Component>> tooltip) {
         super(panel, Component.empty(), icon);
         this.action = action;
         this.hotkey = hotkey;
-        this.tooltip = List.of(tooltip);
+        this.tooltip = tooltip;
         this.enabled = enabled;
     }
 
@@ -50,13 +62,13 @@ public final class EditorButton extends SimpleTextButton {
     @Override
     public void onClicked(MouseButton button) {
         if (enabled) {
-            action.accept(this);
+            action.accept(this, button);
         }
     }
 
     @Override
     public void addMouseOverText(TooltipList list) {
-        tooltip.forEach(list::add);
+        tooltip.get().forEach(list::add);
         if (hotkey != null) {
             QuestAddonsKeys.hint(hotkey).ifPresent(list::add);
         }

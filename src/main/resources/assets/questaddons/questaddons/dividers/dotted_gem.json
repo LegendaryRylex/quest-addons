@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/dotted_gem.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 5,
+    "height": 3
+  },
+  "middle": {
+    "x": 5,
+    "y": 0,
+    "width": 9,
+    "height": 9
+  },
+  "section": {
+    "x": 0,
+    "y": 9,
+    "width": 23,
+    "height": 3,
+    "left": 4,
+    "right": 0
+  }
+}

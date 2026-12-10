@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/lapis.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 9,
+    "height": 5
+  },
+  "middle": {
+    "x": 9,
+    "y": 0,
+    "width": 11,
+    "height": 9
+  },
+  "section": {
+    "x": 0,
+    "y": 9,
+    "width": 26,
+    "height": 5,
+    "left": 1,
+    "right": 3
+  }
+}

@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.inventory.InventoryMenu;
 
 public final class TextureSize {
@@ -62,15 +63,20 @@ public final class TextureSize {
         };
     }
 
-    private static Optional<int[]> readPng(ResourceLocation texture) {
-        return readHeader(texture, PNG_HEADER).flatMap(header -> {
+    public static Optional<int[]> png(ResourceManager manager, ResourceLocation texture) {
+        return readHeader(manager, texture, PNG_HEADER).flatMap(header -> {
             ByteBuffer buffer = ByteBuffer.wrap(header);
             return positive(buffer.getInt(16), buffer.getInt(20));
         });
     }
 
+    private static Optional<int[]> readPng(ResourceLocation texture) {
+        return png(Minecraft.getInstance().getResourceManager(), texture);
+    }
+
     private static Optional<int[]> readWebP(ResourceLocation texture) {
-        return readHeader(texture, WEBP_HEADER).flatMap(TextureSize::webPSize);
+        return readHeader(Minecraft.getInstance().getResourceManager(), texture, WEBP_HEADER)
+                .flatMap(TextureSize::webPSize);
     }
 
     public static Optional<int[]> webPSize(byte[] header) {
@@ -89,9 +95,8 @@ public final class TextureSize {
         };
     }
 
-    private static Optional<byte[]> readHeader(ResourceLocation texture, int length) {
-        Optional<Resource> resource =
-                Minecraft.getInstance().getResourceManager().getResource(texture);
+    private static Optional<byte[]> readHeader(ResourceManager manager, ResourceLocation texture, int length) {
+        Optional<Resource> resource = manager.getResource(texture);
         if (resource.isEmpty()) {
             return Optional.empty();
         }

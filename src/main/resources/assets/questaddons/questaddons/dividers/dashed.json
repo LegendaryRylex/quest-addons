@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/dashed.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 7,
+    "height": 3
+  },
+  "middle": {
+    "x": 7,
+    "y": 0,
+    "width": 11,
+    "height": 5
+  },
+  "section": {
+    "x": 0,
+    "y": 5,
+    "width": 24,
+    "height": 3,
+    "left": 2,
+    "right": 2
+  }
+}

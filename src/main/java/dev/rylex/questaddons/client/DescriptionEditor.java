@@ -1,6 +1,7 @@
 package dev.rylex.questaddons.client;
 
 import dev.ftb.mods.ftbquests.quest.Quest;
+import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 public interface DescriptionEditor {
@@ -9,7 +10,9 @@ public interface DescriptionEditor {
 
     void questaddons$fixJson();
 
-    void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY);
+    void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY, boolean fresh);
+
+    Optional<String> questaddons$cursorLine();
 
     void questaddons$addSnippet(DescriptionSnippet snippet);
 

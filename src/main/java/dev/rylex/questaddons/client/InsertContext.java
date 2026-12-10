@@ -7,11 +7,14 @@ import dev.ftb.mods.ftblibrary.config.ui.EditStringConfigOverlay;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
 import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
 import dev.ftb.mods.ftblibrary.ui.DropDownMenu;
+import dev.ftb.mods.ftblibrary.ui.ModalPanel;
 import dev.ftb.mods.ftblibrary.ui.TextBox;
 import dev.ftb.mods.ftblibrary.ui.Widget;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftbquests.client.FTBQuestsClient;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,9 +32,13 @@ public final class InsertContext {
     private final String selection;
     private final Consumer<String> sink;
     private final ImageSink imageSink;
+    private final Consumer<String> lineSink;
     private final Runnable cancel;
 
-    private @Nullable EditStringConfigOverlay<String> openPrompt;
+    private @Nullable ModalPanel openPrompt;
+    private @Nullable String editedLine;
+    private Consumer<String> lineReplacer = line -> {};
+    private OptionalInt questWidth = OptionalInt.empty();
 
     public InsertContext(
             BaseScreen screen,
@@ -40,6 +47,7 @@ public final class InsertContext {
             String selection,
             Consumer<String> sink,
             ImageSink imageSink,
+            Consumer<String> lineSink,
             Runnable cancel) {
         this.screen = screen;
         this.anchorX = anchorX;
@@ -47,6 +55,7 @@ public final class InsertContext {
         this.selection = selection;
         this.sink = sink;
         this.imageSink = imageSink;
+        this.lineSink = lineSink;
         this.cancel = cancel;
     }
 
@@ -79,6 +88,31 @@ public final class InsertContext {
         imageSink.put(tag, atLineStart, placeholder);
     }
 
+    public void editLine(String line, Consumer<String> replacer) {
+        this.editedLine = line;
+        this.lineReplacer = replacer;
+    }
+
+    public void questWidth(OptionalInt width) {
+        this.questWidth = width;
+    }
+
+    public OptionalInt questWidth() {
+        return questWidth;
+    }
+
+    public Optional<String> editedLine() {
+        return Optional.ofNullable(editedLine);
+    }
+
+    public void replaceLine(String line) {
+        lineReplacer.accept(line);
+    }
+
+    public void putLine(String line) {
+        lineSink.accept(line);
+    }
+
     public void pickImage(Consumer<ResourceLocation> picked) {
         ImageResourceConfig config = new ImageResourceConfig();
         config.setValue(ImageResourceConfig.NONE);
@@ -98,6 +132,29 @@ public final class InsertContext {
         placeUnderAnchor(menu);
         menu.getWidgets().stream().filter(TextBox.class::isInstance).forEach(widget -> ((TextBox) widget)
                 .setFocused(true));
+    }
+
+    public BaseScreen screen() {
+        return screen;
+    }
+
+    public void overlay(ModalPanel overlay) {
+        openPrompt = overlay;
+        screen.pushModalPanel(overlay);
+    }
+
+    public void overlayClosed(ModalPanel overlay) {
+        if (openPrompt == overlay) {
+            openPrompt = null;
+        }
+    }
+
+    public boolean overlayOpen() {
+        return openPrompt != null;
+    }
+
+    public void cancel() {
+        cancel.run();
     }
 
     public void prompt(Component title, String initial, Consumer<String> accepted) {
@@ -137,7 +194,7 @@ public final class InsertContext {
         if (openPrompt == null) {
             return false;
         }
-        screen.closeModalPanel(openPrompt);
+        screen.closeModalPanel(screen.getTopModalPanel().orElse(openPrompt));
         return true;
     }
 
