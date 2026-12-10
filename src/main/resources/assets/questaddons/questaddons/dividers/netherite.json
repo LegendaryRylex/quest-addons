@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/netherite.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 12,
+    "height": 5
+  },
+  "middle": {
+    "x": 12,
+    "y": 0,
+    "width": 15,
+    "height": 11
+  },
+  "section": {
+    "x": 0,
+    "y": 11,
+    "width": 28,
+    "height": 5,
+    "left": 0,
+    "right": 2
+  }
+}

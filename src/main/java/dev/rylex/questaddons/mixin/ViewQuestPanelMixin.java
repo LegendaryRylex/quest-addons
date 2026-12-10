@@ -24,6 +24,7 @@ import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
 import dev.rylex.questaddons.client.ClickGestureGuard;
 import dev.rylex.questaddons.client.DependencyHighlight;
 import dev.rylex.questaddons.client.DependencyPanels;
+import dev.rylex.questaddons.client.DescriptionDivider;
 import dev.rylex.questaddons.client.FloatingQuestPanel;
 import dev.rylex.questaddons.client.InlineImages;
 import dev.rylex.questaddons.client.InlineTextField;
@@ -36,6 +37,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -55,6 +57,9 @@ public abstract class ViewQuestPanelMixin {
 
     @Shadow
     private BlankPanel panelTasks;
+
+    @Unique
+    private DescriptionDivider questaddons$divider;
 
     @Inject(method = "getItemTaskItems", at = @At("HEAD"), cancellable = true)
     private void questaddons$noTasksBeforeLayout(CallbackInfoReturnable<List<ItemStack>> cir) {
@@ -84,6 +89,7 @@ public abstract class ViewQuestPanelMixin {
                             target =
                                     "Ldev/ftb/mods/ftblibrary/client/gui/widget/TextField;setText(Lnet/minecraft/network/chat/Component;)Ldev/ftb/mods/ftblibrary/client/gui/widget/TextField;"))
     private TextField questaddons$layOutInlineImages(TextField field, Component text, Operation<TextField> original) {
+        questaddons$divider = DescriptionDivider.parse(text).orElse(null);
         TextField result = original.call(field, text);
         if (InlineImages.hasImages(text)) {
             ((InlineTextField) field)
@@ -91,6 +97,23 @@ public abstract class ViewQuestPanelMixin {
                             text, field.getGui().getTheme().getFont(), field.maxWidth, field.textSpacing));
         }
         return result;
+    }
+
+    @WrapOperation(
+            method = "addDescriptionText",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ldev/ftb/mods/ftblibrary/client/gui/widget/BlankPanel;add(Ldev/ftb/mods/ftblibrary/client/gui/widget/Widget;)V"))
+    private void questaddons$addDivider(BlankPanel panel, Widget widget, Operation<Void> original) {
+        if (widget instanceof TextField && questaddons$divider != null) {
+            DescriptionDivider divider = questaddons$divider;
+            questaddons$divider = null;
+            original.call(panel, divider.createWidget(panel));
+            return;
+        }
+        original.call(panel, widget);
     }
 
     @ModifyVariable(method = "editDescription", at = @At("STORE"), ordinal = 0)

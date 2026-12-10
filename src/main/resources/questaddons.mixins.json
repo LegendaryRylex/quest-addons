@@ -50,6 +50,7 @@
     "TaskAccessor",
     "TaskButtonAccessor",
     "TaskButtonMixin",
+    "TextUtilsDividerMixin",
     "ViewQuestPanelMixin"
   ],
   "injectors": {

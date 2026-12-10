@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 public final class TextureSize {
     private static final int PNG_HEADER = 24;
@@ -67,15 +68,20 @@ public final class TextureSize {
         };
     }
 
-    private static Optional<int[]> readPng(Identifier texture) {
-        return readHeader(texture, PNG_HEADER).flatMap(header -> {
+    public static Optional<int[]> png(ResourceManager manager, Identifier texture) {
+        return readHeader(manager, texture, PNG_HEADER).flatMap(header -> {
             ByteBuffer buffer = ByteBuffer.wrap(header);
             return positive(buffer.getInt(16), buffer.getInt(20));
         });
     }
 
+    private static Optional<int[]> readPng(Identifier texture) {
+        return png(Minecraft.getInstance().getResourceManager(), texture);
+    }
+
     private static Optional<int[]> readWebP(Identifier texture) {
-        return readHeader(texture, WEBP_HEADER).flatMap(TextureSize::webPSize);
+        return readHeader(Minecraft.getInstance().getResourceManager(), texture, WEBP_HEADER)
+                .flatMap(TextureSize::webPSize);
     }
 
     public static Optional<int[]> webPSize(byte[] header) {
@@ -94,9 +100,8 @@ public final class TextureSize {
         };
     }
 
-    private static Optional<byte[]> readHeader(Identifier texture, int length) {
-        Optional<Resource> resource =
-                Minecraft.getInstance().getResourceManager().getResource(texture);
+    private static Optional<byte[]> readHeader(ResourceManager manager, Identifier texture, int length) {
+        Optional<Resource> resource = manager.getResource(texture);
         if (resource.isEmpty()) {
             return Optional.empty();
         }

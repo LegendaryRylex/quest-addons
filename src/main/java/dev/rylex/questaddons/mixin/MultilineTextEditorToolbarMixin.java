@@ -105,11 +105,17 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
                 this,
                 (reason.isPresent() ? icon.withColor(Color4I.GRAY) : icon).withPadding(2),
                 reason.isEmpty(),
-                button -> ((DescriptionEditor) getGui())
-                        .questaddons$insert(insert, button.getX(), button.getY() + button.height),
+                (button, mouse) -> ((DescriptionEditor) getGui())
+                        .questaddons$insert(insert, button.getX(), button.getY() + button.height, mouse.isRight()),
                 QuestAddonsKeys.insert(insert),
-                Stream.concat(Stream.of(insert.title(), insert.tooltip()), reason.stream())
-                        .toArray(Component[]::new));
+                () -> {
+                    boolean editing = ((DescriptionEditor) getGui())
+                            .questaddons$cursorLine()
+                            .filter(insert::edits)
+                            .isPresent();
+                    return Stream.concat(Stream.of(insert.title(editing), insert.tooltip(editing)), reason.stream())
+                            .toList();
+                });
     }
 
     /** Finds convert and undo by position, the last two left-aligned buttons, since FTB Quests moves them between releases. */

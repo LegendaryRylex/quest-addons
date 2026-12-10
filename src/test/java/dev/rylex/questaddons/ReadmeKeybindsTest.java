@@ -29,8 +29,8 @@ class ReadmeKeybindsTest {
         Set<String> documented = new TreeSet<>();
         boolean inSection = false;
         for (String line : Files.readAllLines(root.resolve("README.md"))) {
-            if (line.startsWith("## ")) {
-                inSection = line.equals("## Keybinds");
+            if (line.startsWith("## ") || line.startsWith("### ")) {
+                inSection = line.equals("## Keybinds") || line.equals("### Keybinds");
                 continue;
             }
             if (!inSection || !line.startsWith("|") || line.startsWith("|---")) {

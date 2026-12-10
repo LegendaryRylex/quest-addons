@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -154,6 +155,13 @@ public final class DescriptionPreview extends Widget {
         if (!pages.isEmpty()) {
             int[] span = pages.get(page);
             for (int i = span[0]; i <= span[1] && i < lines.size(); i++) {
+                Optional<DescriptionDivider> divider = DescriptionDivider.parse(lines.get(i));
+                if (divider.isPresent()) {
+                    DividerRender render = divider.get().render();
+                    pieces.add(new DividerPiece(render, y, textWidth));
+                    y += render.height();
+                    continue;
+                }
                 Component component = parsed.computeIfAbsent(
                         lines.get(i), raw -> TextUtils.parseRawText(raw, FTBQuestsClient.holderLookup()));
                 ImageComponent image = findImage(component);
@@ -401,7 +409,7 @@ public final class DescriptionPreview extends Widget {
         IconHelper.renderIcon((Icon) icon, graphics, x, y, w, h);
     }
 
-    private sealed interface Piece permits TextPiece, IconPiece {
+    private sealed interface Piece permits TextPiece, IconPiece, DividerPiece {
         void draw(GuiGraphicsExtractor graphics, Theme theme, Color4I textColor, int ox, int oy);
     }
 
@@ -409,6 +417,13 @@ public final class DescriptionPreview extends Widget {
         @Override
         public void draw(GuiGraphicsExtractor graphics, Theme theme, Color4I textColor, int ox, int oy) {
             theme.drawString(graphics, text, ox + x, oy + y, textColor, 0);
+        }
+    }
+
+    private record DividerPiece(DividerRender render, int y, int w) implements Piece {
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, Theme theme, Color4I textColor, int ox, int oy) {
+            render.draw(graphics, ox, oy + y, w, render.height());
         }
     }
 

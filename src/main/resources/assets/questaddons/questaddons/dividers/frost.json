@@ -1,0 +1,23 @@
+{
+  "texture": "questaddons:textures/gui/dividers/frost.png",
+  "ruler": {
+    "x": 0,
+    "y": 0,
+    "width": 8,
+    "height": 5
+  },
+  "middle": {
+    "x": 8,
+    "y": 0,
+    "width": 13,
+    "height": 15
+  },
+  "section": {
+    "x": 0,
+    "y": 15,
+    "width": 23,
+    "height": 5,
+    "left": 1,
+    "right": 2
+  }
+}

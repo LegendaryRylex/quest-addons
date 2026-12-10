@@ -115,6 +115,17 @@ public enum DescriptionInsert {
                     .toList());
         }
     },
+    DIVIDER("divider", DividerIcon::new) {
+        @Override
+        public void open(InsertContext context) {
+            DividerMenu.open(context, context.editedLine().flatMap(DividerTag::parse));
+        }
+
+        @Override
+        public boolean edits(String line) {
+            return DividerTag.parse(line).isPresent();
+        }
+    },
     GUIDEME(
             "guideme",
             () -> docsIcon("guideme:guide", Icons.BOOK),
@@ -174,6 +185,18 @@ public enum DescriptionInsert {
     }
 
     public abstract void open(InsertContext context);
+
+    public boolean edits(String line) {
+        return false;
+    }
+
+    public Component title(boolean editing) {
+        return editing ? Component.translatable(key() + ".edit") : title();
+    }
+
+    public Component tooltip(boolean editing) {
+        return editing ? Component.translatable(key() + ".edit.tooltip") : tooltip();
+    }
 
     public Optional<Component> unusableReason() {
         if (!available.getAsBoolean()) {
