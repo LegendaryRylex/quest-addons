@@ -6,12 +6,12 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 ### Quest book
 
-- **Quest search.** A search bar sits in the quest book's top-right corner, shown or hidden with the Search Quests side button. Search by title, description, subtitle or ID (with or without the `#`). Every word you type is matched, in any order.
-    - Each result shows its chapter and the part of the description that matched, highlighted. Title matches come first.
-    - An empty search box shows recently opened quests and the open chapter's quests. Use the arrow keys to move and Enter to open.
 - **Fluid recipes from buckets.** Clicking a bucket in an item task, item line or recipe link opens the recipes that make its fluid, as well as the ones that fill the bucket.
 - **Claim Rewards links.** Clicking a quest in the Claim Rewards list opens it in the quest book.
 - **NEI Features for JEI support.** Bookmark, chat link, pull from containers and autocraft work on any item in the quest book. Ctrl + C, Ctrl + X and Ctrl + D copy an item's name, ID or tags.
+- **Quest search.** A search bar sits in the quest book's top-right corner, shown or hidden with the Search Quests side button. Search by title, description, subtitle or ID (with or without the `#`). Every word you type is matched, in any order.
+    - Each result shows its chapter and the part of the description that matched, highlighted. Title matches come first.
+    - An empty search box shows recently opened quests and the open chapter's quests. Use the arrow keys to move and Enter to open.
 
 ### Quest windows
 
@@ -35,6 +35,13 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 ### Themes
 
+- **Theme editor.** The Theme Editor side button opens a panel beside the quest book that edits every theme property, and the book behind it changes as you edit.
+    - Colours have a picker with an eyedropper, recent and theme colours, and a readability check for text. Icons and backgrounds are built layer by layer from colours, textures, items and outlines. Browse picks a game texture or a PNG from your computer, which is copied into the theme on save and into the pack with Write into the pack. Numbers have sliders.
+    - Picker: click any part of the quest book, such as a quest, the chapter list or the quest window, and the list shows only the settings that change it.
+    - Edits go to the whole book, one chapter, one quest or any section of the pack's theme. A note says when a pack section hides your value, with a button to edit it there.
+    - Values the game cannot use, such as a missing texture or an unknown colour name, are flagged, and the Problems filter lists them.
+    - Save keeps the theme for you alone in `config/questaddons/theme`. Unsaved changes survive a restart, and undo, presets, copy and paste work across the whole theme.
+    - Write into the pack merges the theme into `kubejs/assets/ftbquests/ftb_quests_theme.txt` and reloads, for pack makers in edit mode.
 - **Dependency outline.** `dependency_highlight_color` sets the outline's colour and `dependency_highlight_speed` how fast it pulses, `0` for steady. Both take theme selectors, so a chapter or quest can have its own.
 
 ### Editing quests
@@ -90,6 +97,7 @@ Set them in Controls under Quest Addons. Editing keys need edit mode.
 | Smart Filter | Numpad + | Gives a smart filter for the open quest, or for your hotbar from the inventory. |
 | Split View | Numpad / | Opens a second chapter side by side. Press again to close. |
 | Split View Stacked | Alt + Numpad / | Opens a second chapter above the current one. |
+| Theme Editor | None | Opens or closes the theme editor in the quest book. |
 | Description Editor: JSON Fixer | ` | Runs the JSON Fixer. |
 | Quest Review: Pause | P | Pauses the quest review. Only counts while a review runs. |
 | Quest Review: Resume | R | Resumes the quest review, and reopens the quest book when it is closed. |

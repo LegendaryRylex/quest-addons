@@ -8,6 +8,7 @@ import dev.rylex.questaddons.client.QuestAddonsKeys;
 import dev.rylex.questaddons.client.RewardChoiceClient;
 import dev.rylex.questaddons.client.ServerSupport;
 import dev.rylex.questaddons.client.review.ReviewEvents;
+import dev.rylex.questaddons.client.theme.ThemeEvents;
 import dev.rylex.questaddons.config.PackConfig;
 import dev.rylex.questaddons.data.PendingRewardChoices;
 import dev.rylex.questaddons.throughput.ThroughputTask;
@@ -35,6 +36,7 @@ public final class QuestAddons {
             DividerDesigns.register(modBus);
             container.registerConfig(ModConfig.Type.CLIENT, PackConfig.SPEC);
             FixerRules.ensureFile();
+            ThemeEvents.init(modBus);
         }
     }
 }

@@ -1,6 +1,7 @@
 package dev.rylex.questaddons.client;
 
 import dev.rylex.questaddons.QuestAddons;
+import dev.rylex.questaddons.client.theme.ui.ThemeEditor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +23,7 @@ public final class QuestWindowEvents {
         SplitView.close();
         DependencyHighlight.clear();
         QuestWindows.clearSaved();
+        ThemeEditor.onLoggingOut();
     }
 
     @SubscribeEvent

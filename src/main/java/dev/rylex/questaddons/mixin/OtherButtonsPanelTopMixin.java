@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbquests.client.gui.quests.OtherButtonsPanelTop;
 import dev.rylex.questaddons.client.KeybindToast;
 import dev.rylex.questaddons.client.SearchTabButton;
 import dev.rylex.questaddons.client.SplitTabButton;
+import dev.rylex.questaddons.client.theme.ui.ThemeEditorTabButton;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,5 +19,6 @@ public abstract class OtherButtonsPanelTopMixin {
         KeybindToast.showOnce();
         panel.add(new SearchTabButton(panel));
         panel.add(new SplitTabButton(panel));
+        panel.add(new ThemeEditorTabButton(panel));
     }
 }

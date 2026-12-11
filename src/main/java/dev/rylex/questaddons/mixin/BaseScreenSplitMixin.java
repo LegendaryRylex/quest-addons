@@ -7,6 +7,7 @@ import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
 import dev.rylex.questaddons.client.QuestWindows;
 import dev.rylex.questaddons.client.SplitView;
+import dev.rylex.questaddons.client.theme.ui.ThemeEditorScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -49,7 +50,7 @@ public abstract class BaseScreenSplitMixin {
     private void questaddons$scopeModalDim(
             Color4I color, GuiGraphics graphics, int x, int y, int w, int h, Operation<Void> original) {
         BaseScreen self = (BaseScreen) (Object) this;
-        if (QuestWindows.hasFloating(self)) {
+        if (QuestWindows.hasFloating(self) || self instanceof ThemeEditorScreen) {
             return;
         }
         if (SplitView.isSplitHalf(self)) {

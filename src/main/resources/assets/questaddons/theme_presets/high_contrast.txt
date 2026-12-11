@@ -1,0 +1,32 @@
+[*]
+background:                         color:#FF000000
+chapter_panel_background:           color:#FF000000; border=#FFFFFFFF
+context_menu:                       color:#FF000000; border=#FFFFFFFF
+quest_view_background:              color:#FF000000; border=#FFFFFFFF
+key_reference_background:           color:#FF000000; border=#FFFFFFFF
+widget_border:                      #FFFFFFFF
+widget_background:                  #FF000000
+button:                             hollow_rectangle:#FFFFFFFF
+hover_button:                       color:#FF3A3A00; border=#FFFFFF00
+disabled_button:                    hollow_rectangle:#FF808080
+scroll_bar:                         color:#FFFFFFFF
+scroll_bar_background:              color:#FF303030
+text_color:                         #FFFFFF
+hover_text_color:                   #FFFF00
+disabled_text_color:                #B0B0B0
+quest_view_title:                   #FFFFFF
+quest_view_border:                  #FFFFFFFF
+tasks_text_color:                   #80C0FF
+rewards_text_color:                 #FFC040
+selected_chapter_highlight_1:       #C0FFFF00
+selected_chapter_highlight_2:       #40FFFF00
+quest_completed_color:              #FF00FF00
+quest_started_color:                #FF00FFFF
+quest_not_started_color:            #FFFFFFFF
+quest_locked_color:                 #FFFF4040
+dependency_line_completed_color:    #00FF00
+dependency_line_uncompleted_color:  #FFFFFFFF
+dependency_line_unavailable_color:  #FFFF6060
+dependency_line_requires_color:     #00FFFF
+dependency_line_required_for_color: #FFFF00
+dependency_line_thickness:          0.25

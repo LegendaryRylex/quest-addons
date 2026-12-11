@@ -1,0 +1,11 @@
+[*]
+quest_completed_color:              #E0009E73
+quest_started_color:                #E056B4E9
+quest_not_started_color:            #C0FFFFFF
+quest_locked_color:                 #FFD55E00
+dependency_line_completed_color:    #009E73
+dependency_line_uncompleted_color:  #C8F0E442
+dependency_line_unavailable_color:  #96D55E00
+dependency_line_requires_color:     #56B4E9
+dependency_line_required_for_color: #E69F00
+dependency_line_thickness:          0.22

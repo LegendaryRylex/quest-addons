@@ -18,6 +18,7 @@ import dev.ftb.mods.ftbquests.quest.Chapter;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.theme.QuestTheme;
 import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
+import dev.rylex.questaddons.client.theme.ui.ThemeEditor;
 import dev.rylex.questaddons.mixin.QuestScreenAccessor;
 import java.util.List;
 import java.util.Optional;
@@ -308,7 +309,7 @@ public final class SplitView {
 
     public static boolean mouseClicked(BaseScreen screen, double x, double y, int button) {
         SplitViewPane current = pane;
-        if (current == null || root != screen) {
+        if (current == null || root != screen || ThemeEditor.covers(screen, (int) x, (int) y)) {
             return false;
         }
 
@@ -372,7 +373,7 @@ public final class SplitView {
 
     public static boolean mouseScrolled(BaseScreen screen, double x, double y, double dirX, double dirY) {
         SplitViewPane current = pane;
-        if (current == null || root != screen || hasPopup(screen)) {
+        if (current == null || root != screen || hasPopup(screen) || ThemeEditor.covers(screen, (int) x, (int) y)) {
             return false;
         }
 
@@ -400,7 +401,7 @@ public final class SplitView {
 
     public static boolean ownsInput(BaseScreen screen) {
         SplitViewPane current = pane;
-        if (current == null || root != screen || hasPopup(screen)) {
+        if (current == null || root != screen || hasPopup(screen) || ThemeEditor.typing()) {
             return false;
         }
 
