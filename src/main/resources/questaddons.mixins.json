@@ -7,6 +7,7 @@
     "ItemTaskBucketRecipesMixin"
   ],
   "client": [
+    "BaseScreenAccessor",
     "BaseScreenQuestWindowsMixin",
     "BaseScreenShiftConfirmMixin",
     "BaseScreenSplitMixin",
@@ -44,13 +45,16 @@
     "QuestScreenSearchMixin",
     "QuestScreenSelectionMixin",
     "QuestScreenSplitMixin",
+    "QuestThemeAccessor",
     "RewardSelectorRowMixin",
     "RewardSelectorScreenAccessor",
     "ScreenWrapperSplitMixin",
+    "ScreenWrapperThemeEditorMixin",
     "TaskAccessor",
     "TaskButtonAccessor",
     "TaskButtonMixin",
     "TextUtilsDividerMixin",
+    "ThemeLoaderInvoker",
     "ViewQuestPanelMixin"
   ],
   "injectors": {

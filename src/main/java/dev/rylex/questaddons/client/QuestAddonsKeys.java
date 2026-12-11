@@ -37,6 +37,8 @@ public final class QuestAddonsKeys {
 
     public static final KeyMapping FIX_JSON = bound("fix_json", GLFW.GLFW_KEY_GRAVE_ACCENT, KeyModifier.NONE);
 
+    public static final KeyMapping THEME_EDITOR = unbound("theme_editor");
+
     public static final KeyMapping TOGGLE_PREVIEW = unbound("toggle_preview");
 
     private static final Map<DescriptionInsert, KeyMapping> INSERTS = new EnumMap<>(DescriptionInsert.class);
@@ -98,6 +100,7 @@ public final class QuestAddonsKeys {
             event.register(SPLIT_VIEW);
             event.register(SPLIT_VIEW_STACKED);
             event.register(FIX_JSON);
+            event.register(THEME_EDITOR);
             event.register(TOGGLE_PREVIEW);
             Arrays.stream(DescriptionInsert.values())
                     .forEach(insert ->

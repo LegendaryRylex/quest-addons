@@ -1,0 +1,31 @@
+[*]
+background:                         ftblibrary:textures/gui/background_squares.png; color=#F01E4C6E; tile_size=64
+chapter_panel_background:           color:#E60A1C2C; border=#CC8CD2FF
+context_menu:                       color:#E60A1C2C; border=#CC8CD2FF
+quest_view_background:              color:#E60A1C2C; border=#CC8CD2FF
+key_reference_background:           color:#E60A1C2C; border=#CC8CD2FF
+widget_border:                      #CC8CD2FF
+widget_background:                  #E60A1C2C
+button:                             hollow_rectangle:#CC8CD2FF; round_edges
+hover_button:                       color:#E6123250; border=#CC8CD2FF
+disabled_button:                    hollow_rectangle:#8A8A8A
+scroll_bar:                         color:#CC8CD2FF
+scroll_bar_background:              color:#E60A1C2C
+text_color:                         #F2F2F2
+hover_text_color:                   #E0FFFF
+disabled_text_color:                #8A8A8A
+quest_view_title:                   #CDEBFF
+quest_view_border:                  #CC8CD2FF
+tasks_text_color:                   #7FC8FF
+rewards_text_color:                 #FFD27F
+selected_chapter_highlight_1:       #708CD2FF
+selected_chapter_highlight_2:       #208CD2FF
+quest_completed_color:              #C87FFFC8
+quest_started_color:                #C87FC8FF
+quest_not_started_color:            #96E6F6FF
+quest_locked_color:                 #FF6A8496
+dependency_line_completed_color:    #7FFFC8
+dependency_line_uncompleted_color:  #B49CC0D8
+dependency_line_unavailable_color:  #649CC0D8
+dependency_line_requires_color:     #7FC8FF
+dependency_line_required_for_color: #FFE27F

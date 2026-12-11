@@ -11,6 +11,7 @@ import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftbquests.client.FTBQuestsKeyMappings;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
+import dev.rylex.questaddons.client.theme.ui.ThemeEditor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,7 +41,7 @@ public class QuestSearchBar extends Widget {
     }
 
     static int right(QuestScreen screen) {
-        return screen.width - SplitView.rightInset(screen);
+        return screen.width - SplitView.rightInset(screen) - ThemeEditor.rightInset(screen);
     }
 
     static boolean isExpanded() {
