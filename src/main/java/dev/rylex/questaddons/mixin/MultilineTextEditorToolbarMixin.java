@@ -122,7 +122,9 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
     @Inject(method = "alignWidgets", at = @At("TAIL"))
     private void questaddons$placeButtons(CallbackInfo ci) {
         List<Widget> leftAligned = getWidgets().stream()
-                .filter(widget -> !questaddons$buttons.contains(widget) && widget.getPosX() < width - 17)
+                .filter(widget -> !questaddons$buttons.contains(widget)
+                        && widget != questaddons$previewButton
+                        && widget.getPosX() < width - 17)
                 .sorted(Comparator.comparingInt(Widget::getPosX))
                 .toList();
         if (questaddons$buttons.isEmpty() || leftAligned.size() < 2) {
