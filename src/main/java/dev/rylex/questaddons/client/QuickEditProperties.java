@@ -1,6 +1,5 @@
 package dev.rylex.questaddons.client;
 
-import dev.architectury.networking.NetworkManager;
 import dev.ftb.mods.ftblibrary.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.config.ConfigGroup;
 import dev.ftb.mods.ftblibrary.config.ConfigValue;
@@ -13,13 +12,17 @@ import dev.ftb.mods.ftblibrary.ui.Widget;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftbquests.client.gui.CustomToast;
-import dev.ftb.mods.ftbquests.net.EditObjectMessage;
 import dev.ftb.mods.ftbquests.quest.Quest;
+import dev.ftb.mods.ftbquests.quest.QuestObject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -56,26 +59,33 @@ public final class QuickEditProperties {
 
     private QuickEditProperties() {}
 
-    public static void insertInto(List<ContextMenuItem> menu, Quest clicked, List<Quest> selected, Runnable screen) {
+    public static void insertInto(
+            List<ContextMenuItem> menu, QuestObject clicked, List<QuestObject> targets, Runnable screen) {
         int anchor = MenuAnchors.indexOf(menu, ANCHOR_KEY);
-        if (anchor >= 0 && !selected.isEmpty()) {
+        if (anchor >= 0 && !SelectionTargets.quests(targets).isEmpty()) {
             menu.add(
                     anchor + 1,
                     new ContextMenuItem(
-                            Component.translatable("questaddons.gui.quick_edit", selected.size()),
+                            Component.translatable("questaddons.gui.quick_edit", targets.size()),
                             Icons.SETTINGS,
-                            button -> open(clicked, selected, screen)));
+                            button -> open(clicked, targets, screen)));
         }
     }
 
-    private static void open(Quest clicked, List<Quest> selected, Runnable screen) {
-        Quest base = selected.contains(clicked) ? clicked : selected.getFirst();
+    private static void open(QuestObject clicked, List<QuestObject> targets, Runnable screen) {
+        List<Quest> quests = SelectionTargets.quests(targets);
+        Quest clickedQuest = SelectionTargets.questOf(clicked);
+        Quest base = quests.contains(clickedQuest) ? clickedQuest : quests.getFirst();
+        QuestObject baseTarget = targets.contains(clicked) ? clicked : base;
+        Map<QuestObject, Map<String, ConfigValue<?>>> cache = new HashMap<>();
+        Function<QuestObject, Map<String, ConfigValue<?>>> valuesOf =
+                object -> cache.computeIfAbsent(object, SelectionTargets::values);
         List<Tracked<?>> tracked = new ArrayList<>();
-        Component title = Component.translatable("questaddons.gui.quick_edit_title", selected.size());
+        Component title = Component.translatable("questaddons.gui.quick_edit_title", targets.size());
         ConfigGroup root =
                 new ConfigGroup(ROOT_ID, accepted -> {
                     if (accepted) {
-                        apply(selected, tracked);
+                        apply(targets, quests, tracked);
                     }
                     screen.run();
                 }) {
@@ -86,63 +96,79 @@ public final class QuickEditProperties {
                 };
         ConfigGroup questGroup = base.createSubGroup(root);
         base.fillConfigGroup(questGroup);
-        List<Map<String, ConfigValue<?>>> others = selected.stream()
-                .filter(quest -> quest != base)
-                .map(QuickEditProperties::valuesOf)
-                .toList();
-        keepShared(questGroup, questGroup.getPath() + ".", others, tracked);
+        Comparison comparison = key -> {
+            boolean onTargets = SelectionTargets.isLinkKey(key);
+            QuestObject own = onTargets ? baseTarget : base;
+            return (onTargets ? targets : List.<QuestObject>copyOf(quests))
+                    .stream()
+                            .filter(object -> object != own)
+                            .<ConfigValue<?>>map(object -> SelectionTargets.value(valuesOf.apply(object), object, key))
+                            .toList();
+        };
+        Comparison seed = key -> SelectionTargets.isLinkKey(key) && baseTarget != base
+                ? Collections.singletonList(SelectionTargets.value(valuesOf.apply(baseTarget), baseTarget, key))
+                : List.of();
+        keepShared(questGroup, questGroup.getPath() + ".", comparison, seed, tracked);
         new EditConfigScreen(root).openGui();
     }
 
-    private static Map<String, ConfigValue<?>> valuesOf(Quest quest) {
-        ConfigGroup questGroup = quest.createSubGroup(new ConfigGroup(ROOT_ID));
-        quest.fillConfigGroup(questGroup);
-        Map<String, ConfigValue<?>> values = new HashMap<>();
-        collect(questGroup, questGroup.getPath() + ".", values);
-        return values;
-    }
-
-    private static void collect(ConfigGroup group, String prefix, Map<String, ConfigValue<?>> values) {
-        group.getValues().forEach(value -> values.put(value.getPath().substring(prefix.length()), value));
-        group.getSubgroups().forEach(sub -> collect(sub, prefix, values));
-    }
-
     private static void keepShared(
-            ConfigGroup group, String prefix, List<Map<String, ConfigValue<?>>> others, List<Tracked<?>> tracked) {
+            ConfigGroup group, String prefix, Comparison comparison, Comparison seed, List<Tracked<?>> tracked) {
         for (ConfigValue<?> value : List.copyOf(group.getValues())) {
             String key = value.getPath().substring(prefix.length());
             if (SHARED.contains(key)) {
-                tracked.add(track(group, value, key, others));
+                tracked.add(track(group, value, key, comparison.valuesFor(key), seed.valuesFor(key)));
             }
         }
         group.getValues().removeIf(value -> !(value instanceof Tracked));
-        group.getSubgroups().forEach(sub -> keepShared(sub, prefix, others, tracked));
+        group.getSubgroups().forEach(sub -> keepShared(sub, prefix, comparison, seed, tracked));
         group.getSubgroups()
                 .removeIf(sub -> sub.getValues().isEmpty() && sub.getSubgroups().isEmpty());
     }
 
     @SuppressWarnings("unchecked")
     private static <T> Tracked<T> track(
-            ConfigGroup group, ConfigValue<T> value, String key, List<Map<String, ConfigValue<?>>> others) {
+            ConfigGroup group,
+            ConfigValue<T> value,
+            String key,
+            List<ConfigValue<?>> others,
+            List<ConfigValue<?>> seed) {
+        seed.stream()
+                .filter(Objects::nonNull)
+                .findFirst()
+                .ifPresent(own -> value.setValue(value.copy((T) own.getValue())));
         boolean mixed = others.stream()
-                .map(values -> values.get(key))
                 .anyMatch(other -> other != null && !value.isEqual(value.getValue(), (T) other.getValue()));
         Tracked<T> tracked = new Tracked<>(value, key, mixed);
         group.add(value.id, tracked, value.getValue(), ignored -> {}, value.getDefaultValue());
         return tracked;
     }
 
-    private static void apply(List<Quest> quests, List<Tracked<?>> tracked) {
+    private static void apply(List<QuestObject> targets, List<Quest> quests, List<Tracked<?>> tracked) {
         List<Tracked<?>> touched =
                 tracked.stream().filter(value -> value.touched).toList();
         if (touched.isEmpty()) {
             return;
         }
-        for (Quest quest : quests) {
-            Map<String, ConfigValue<?>> values = valuesOf(quest);
-            touched.forEach(value -> value.transferTo(values.get(value.key)));
+        Set<QuestObject> objects = new LinkedHashSet<>(targets);
+        objects.addAll(quests);
+        List<QuestObject> changed = new ArrayList<>();
+        for (QuestObject object : objects) {
+            Map<String, ConfigValue<?>> values = SelectionTargets.values(object);
+            boolean edited = false;
+            for (Tracked<?> value : touched) {
+                boolean applies = SelectionTargets.isLinkKey(value.key)
+                        ? targets.contains(object)
+                        : object instanceof Quest quest && quests.contains(quest);
+                if (applies && value.transferTo(SelectionTargets.value(values, object, value.key))) {
+                    edited = true;
+                }
+            }
+            if (edited) {
+                changed.add(object);
+            }
         }
-        NetworkManager.sendToServer(EditObjectMessage.forQuestObjects(quests));
+        SelectionTargets.send(changed);
         Minecraft.getInstance()
                 .getToasts()
                 .addToast(new CustomToast(
@@ -153,7 +179,12 @@ public final class QuickEditProperties {
                                         ? "questaddons.gui.quick_edit_done_one"
                                         : "questaddons.gui.quick_edit_done",
                                 touched.size(),
-                                quests.size())));
+                                changed.size())));
+    }
+
+    @FunctionalInterface
+    private interface Comparison {
+        List<ConfigValue<?>> valuesFor(String key);
     }
 
     private static final class Tracked<T> extends ConfigValue<T> {
@@ -172,12 +203,14 @@ public final class QuickEditProperties {
         }
 
         @SuppressWarnings("unchecked")
-        private void transferTo(ConfigValue<?> target) {
-            if (target != null) {
-                ConfigValue<T> typed = (ConfigValue<T>) target;
-                typed.setValue(original.copy(original.getValue()));
-                typed.applyValue();
+        private boolean transferTo(ConfigValue<?> target) {
+            if (target == null) {
+                return false;
             }
+            ConfigValue<T> typed = (ConfigValue<T>) target;
+            typed.setValue(original.copy(original.getValue()));
+            typed.applyValue();
+            return true;
         }
 
         private boolean showsMixed() {
