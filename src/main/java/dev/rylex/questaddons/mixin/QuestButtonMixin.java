@@ -15,7 +15,6 @@ import dev.rylex.questaddons.client.ChangeShapeForAll;
 import dev.rylex.questaddons.client.ClearRewardTypeFromAll;
 import dev.rylex.questaddons.client.ClickGestureGuard;
 import dev.rylex.questaddons.client.DependencyHighlight;
-import dev.rylex.questaddons.client.MoveSelectionHold;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import dev.rylex.questaddons.client.QuickEditProperties;
 import dev.rylex.questaddons.client.SmartFilterFromQuest;
@@ -63,7 +62,6 @@ public abstract class QuestButtonMixin {
         ((Widget) (Object) this).playClickSound();
         ClickGestureGuard.arm(QuestAddonsKeys.MOVE_SELECTION);
         accessor.questaddons$setMovingObjects(true);
-        MoveSelectionHold.begin(questScreen);
         ci.cancel();
     }
 

@@ -64,6 +64,14 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
                 Component.translatable("questaddons.gui.fix_json"),
                 Component.translatable("questaddons.gui.fix_json.tooltip"),
                 Component.translatable("questaddons.gui.fix_json.tooltip.extra")));
+        questaddons$buttons.add(new EditorButton(
+                this,
+                Icons.REMOVE.withPadding(2),
+                button -> ((DescriptionEditor) getGui()).questaddons$removeJson(),
+                QuestAddonsKeys.REMOVE_JSON,
+                Component.translatable("questaddons.gui.remove_json"),
+                Component.translatable("questaddons.gui.remove_json.tooltip"),
+                Component.translatable("questaddons.gui.remove_json.tooltip.extra")));
         Arrays.stream(DescriptionInsert.values())
                 .forEach(insert -> questaddons$buttons.add(questaddons$insertButton(insert)));
         Arrays.stream(DescriptionSnippet.values())

@@ -7,6 +7,8 @@ import java.util.Optional;
 public interface DescriptionEditor {
     void questaddons$fixJson();
 
+    void questaddons$removeJson();
+
     Optional<String> questaddons$cursorLine();
 
     void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY, boolean fresh);
