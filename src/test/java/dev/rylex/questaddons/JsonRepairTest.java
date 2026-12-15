@@ -248,6 +248,16 @@ class JsonRepairTest {
     }
 
     @Test
+    void closesAnObjectWhenAValueStandsWhereAKeyShouldBe() {
+        assertEquals(
+                "[{\"text\":\"use \"},{\"text\":\"Essence\",\"color\":\"green\"},\" from a \",[\"b\"],\".\"]",
+                LenientJson.parse(
+                                "[{\"text\": \"use \", {\"text\": \"Essence\", \"color\": \"green\"}, \" from a \", [\"b\"], \".\"]")
+                        .map(Object::toString)
+                        .orElse(null));
+    }
+
+    @Test
     void rejectsUnrecoverableSyntax() {
         assertTrue(LenientJson.parse("{\"text\":}").isEmpty());
         assertTrue(LenientJson.parse("{\"text\" \"a\"}").isEmpty());

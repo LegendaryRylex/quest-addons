@@ -335,6 +335,7 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                 ci.cancel();
             });
         } else {
+            String selection = text.substring(selected.start(), Math.min(selected.end(), text.length()));
             PerLineWrap.apply(
                             text,
                             selected.start(),
@@ -342,7 +343,7 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                             line -> {
                                 StringBuilder element = new StringBuilder();
                                 writer.accept(element);
-                                return ToolbarElements.retext(element.toString(), line);
+                                return ToolbarElements.retext(element.toString(), selection, line);
                             },
                             (marked, element) ->
                                     ComponentJson.plainLineToJson(marked, element, FTBQuestsClient.holderLookup()))

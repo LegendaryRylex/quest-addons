@@ -3,6 +3,7 @@ package dev.rylex.questaddons.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -35,17 +36,22 @@ public final class ToolbarElements {
     }
 
     public static Optional<String> retext(String element, String selection) {
-        String prefix = "{ \"text\": \"" + selection + "\"";
-        if (!element.startsWith(prefix)) {
-            return Optional.empty();
+        return retext(element, selection, selection);
+    }
+
+    public static Optional<String> retext(String element, String written, String text) {
+        for (String prefix : List.of("{ \"text\": \"" + written + "\"", "{\"text\": " + new JsonPrimitive(written))) {
+            if (element.startsWith(prefix)) {
+                String escaped = "{ \"text\": " + new JsonPrimitive(text) + element.substring(prefix.length());
+                try {
+                    return Optional.of(
+                            JsonSpacing.spaced(JsonParser.parseString(escaped).toString()));
+                } catch (RuntimeException e) {
+                    return Optional.empty();
+                }
+            }
         }
-        String escaped = "{ \"text\": " + new JsonPrimitive(selection) + element.substring(prefix.length());
-        try {
-            return Optional.of(
-                    JsonSpacing.spaced(JsonParser.parseString(escaped).toString()));
-        } catch (RuntimeException e) {
-            return Optional.empty();
-        }
+        return Optional.empty();
     }
 
     public static Optional<String> styled(String text, String formatting) {

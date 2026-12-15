@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rylex.questaddons.client.ElementInsertion;
+import dev.rylex.questaddons.client.LinkHover;
 import dev.rylex.questaddons.client.ToolbarElements;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,25 @@ class ToolbarElementsTest {
                 ToolbarElements.retext(
                         "{ \"text\": \"a\"b\", \"hover_event\": {\"action\":\"show_text\",\"value\":\"x\"} }", "a\"b"));
         assertEquals(Optional.empty(), ToolbarElements.retext("{ \"text\": \"EDIT HERE\" }", "Iron"));
+    }
+
+    @Test
+    void questLinkWithItsGoToHoverStylesPartOfAnArrayLine() {
+        String ftbq = "{ \"text\": \"Mob Crusher\", \"underlined\": true, \"click_event\": "
+                + "{\"action\":\"custom\",\"id\":\"ftbquests:link\",\"payload\":{\"quest_id\":\"1A2B\",\"page\":1}} }";
+        String hovered = LinkHover.withHover(ftbq, key -> "Go to quest");
+        String link = ToolbarElements.retext(hovered, "Mob Crusher").orElseThrow();
+        assertEquals(
+                "[ \"From a \", {\"text\": \"Mob Crusher\", \"underlined\": true, \"click_event\": {\"action\": \"custom\", \"id\": \"ftbquests:link\", \"payload\": {\"quest_id\": \"1A2B\", \"page\": 1}}, \"hover_event\": {\"action\": \"show_text\", \"value\": \"Go to quest\"}}, \".\" ]",
+                apply("[ \"From a |Mob Crusher|.\" ]", link));
+    }
+
+    @Test
+    void retextSwapsAMultiLineSelectionForOneLine() {
+        assertEquals(
+                Optional.of(
+                        "{\"text\": \"Gold\", \"underlined\": true, \"click_event\": {\"action\": \"ftbquests:link\", \"payload\": {\"quest_id\": \"1A2B\", \"page\": 1}}}"),
+                ToolbarElements.retext(ftbqLink("Iron\nGold"), "Iron\nGold", "Gold"));
     }
 
     @Test
