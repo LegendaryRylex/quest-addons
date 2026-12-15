@@ -14,6 +14,7 @@ import dev.ftb.mods.ftbquests.quest.Movable;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.rylex.questaddons.client.BoxSelectState;
 import dev.rylex.questaddons.client.EditModeHint;
+import dev.rylex.questaddons.client.MoveSelectionHold;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import dev.rylex.questaddons.client.QuestWindows;
 import java.util.Optional;
@@ -89,6 +90,15 @@ public abstract class QuestScreenMixin {
     private void questaddons$updateQuestWindows(
             GuiGraphics graphics, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
         QuestWindows.update((QuestScreen) (Object) this);
+    }
+
+    @Inject(method = "drawBackground", at = @At("HEAD"))
+    private void questaddons$cancelReleasedMove(
+            GuiGraphics graphics, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
+        QuestScreenAccessor accessor = (QuestScreenAccessor) this;
+        if (MoveSelectionHold.releasedWhileMoving((QuestScreen) (Object) this, accessor.questaddons$movingObjects())) {
+            accessor.questaddons$setMovingObjects(false);
+        }
     }
 
     @Inject(method = "addWidgets", at = @At("TAIL"))

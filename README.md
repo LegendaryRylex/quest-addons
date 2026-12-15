@@ -92,7 +92,7 @@ Set them in Controls under Quest Addons. Editing keys need edit mode.
 | Keybind | Default | What it does |
 |---|---|---|
 | Box Select | Left Shift | Hold and drag to select quests, as the middle mouse button does. |
-| Move Selection | Left Shift | Hold and click a quest or chapter image to move the selection. |
+| Move Selection | Left Shift | Hold, click a quest or chapter image, then click where the selection goes. Let go of the key to cancel. |
 | Toggle Optional | O | Makes the task or quest under the cursor optional or required. |
 | Smart Filter | Numpad + | Gives a smart filter for the open quest, or for your hotbar from the inventory. |
 | Split View | Numpad / | Opens a second chapter side by side. Press again to close. |
