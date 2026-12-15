@@ -101,6 +101,9 @@ public final class LenientJson {
                 pos++;
                 continue;
             }
+            if (c == '{' || c == '[') {
+                return object;
+            }
             String key = key();
             skipWhitespace();
             boolean separated = !atEnd() && (peek() == ':' || peek() == '=');
