@@ -35,6 +35,15 @@ public final class EditorButtonRow extends Panel {
                 Component.translatable("questaddons.gui.fix_json"),
                 Component.translatable("questaddons.gui.fix_json.tooltip"),
                 Component.translatable("questaddons.gui.fix_json.tooltip.extra").withStyle(ChatFormatting.GRAY)));
+        add(new EditorButton(
+                this,
+                Icons.REMOVE.withPadding(2),
+                button -> editor.questaddons$removeJson(),
+                QuestAddonsKeys.REMOVE_JSON,
+                Component.translatable("questaddons.gui.remove_json"),
+                Component.translatable("questaddons.gui.remove_json.tooltip"),
+                Component.translatable("questaddons.gui.remove_json.tooltip.extra")
+                        .withStyle(ChatFormatting.GRAY)));
         Arrays.stream(DescriptionInsert.values()).forEach(this::addInsert);
         Arrays.stream(DescriptionSnippet.values())
                 .forEach(snippet -> add(new EditorButton(

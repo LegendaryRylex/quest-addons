@@ -26,6 +26,7 @@ import dev.rylex.questaddons.client.ElementInsertion;
 import dev.rylex.questaddons.client.FixerRules;
 import dev.rylex.questaddons.client.ImageInsertion;
 import dev.rylex.questaddons.client.InsertContext;
+import dev.rylex.questaddons.client.JsonRemover;
 import dev.rylex.questaddons.client.LineInsertion;
 import dev.rylex.questaddons.client.LinkHover;
 import dev.rylex.questaddons.client.PerLineWrap;
@@ -38,9 +39,11 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
@@ -172,6 +175,45 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
         }
         textBox.setFocused(true);
         toast(result);
+    }
+
+    @Override
+    public void questaddons$removeJson() {
+        String text = textBox.getText();
+        MultilineTextBox.StringExtents selected = textBox.getSelected();
+        JsonRemover.Result result = JsonRemover.remove(
+                text,
+                selected.start(),
+                selected.end(),
+                new JsonRemover.Names(
+                        key -> Language.getInstance().has(key)
+                                ? Optional.of(Language.getInstance().getOrDefault(key))
+                                : Optional.empty(),
+                        key -> KeyMapping.createNameSupplier(key).get().getString()));
+        if (result.removed() > 0) {
+            textBox.setSelecting(false);
+            questaddons$replaceKeepingView(text, result.text());
+        }
+        textBox.setFocused(true);
+        Component message;
+        if (!result.unreadable().isEmpty()) {
+            message = Component.translatable(
+                    "questaddons.gui.remove_json.unreadable",
+                    result.removed(),
+                    result.unreadable().stream().map(String::valueOf).collect(Collectors.joining(", ")));
+        } else if (result.removed() == 1) {
+            message = Component.translatable("questaddons.gui.remove_json.done.one");
+        } else if (result.removed() > 0) {
+            message = Component.translatable("questaddons.gui.remove_json.done", result.removed());
+        } else {
+            message = Component.translatable("questaddons.gui.remove_json.nothing");
+        }
+        Minecraft.getInstance()
+                .getToasts()
+                .addToast(new CustomToast(
+                        Component.translatable("questaddons.gui.remove_json"),
+                        result.unreadable().isEmpty() ? Icons.CHECK : Icons.BARRIER,
+                        message));
     }
 
     @Override

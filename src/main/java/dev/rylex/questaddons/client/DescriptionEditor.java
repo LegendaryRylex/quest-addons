@@ -10,6 +10,8 @@ public interface DescriptionEditor {
 
     void questaddons$fixJson();
 
+    void questaddons$removeJson();
+
     void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY, boolean fresh);
 
     Optional<String> questaddons$cursorLine();

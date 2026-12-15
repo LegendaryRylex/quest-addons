@@ -73,6 +73,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Add Note and Add Tip** put `&eNote&r: ` or `&7&o` at the cursor.
 - **Search by mod.** Type `@` and a mod ID or name in a menu's search box to list only that mod's entries, as in JEI. Add more words to narrow it down, such as `@jei bookmark`.
 - **JSON Fixer**, next to Convert to JSON, repairs broken JSON text lines: brackets, commas, quotes, unquoted keys, colons typed inside a key's quotes, colour names, old event formats and more. It turns codes like `&d` or `&#FF8800` into JSON styles, says what it changed, and selects the first line it couldn't fix.
+- **JSON Remover**, next to the JSON Fixer, turns the JSON text lines under the cursor or selection back into plain text. Colours and styles become `&` codes, such as `&3` or `&l`, and links and hovers are dropped.
 - **Dividers.** A `{@divider}` line draws a decorative line across the description, in a built-in design or one from a resource pack. The Insert Divider button sets its placement, width, colour, flip and sections, for both sides or each side on its own. On a line that already holds a divider, it edits that divider instead.
 
 ## Images in descriptions
@@ -92,13 +93,14 @@ Set them in Controls under Quest Addons. Editing keys need edit mode.
 | Keybind | Default | What it does |
 |---|---|---|
 | Box Select | Left Shift | Hold and drag to select quests, as the middle mouse button does. |
-| Move Selection | Left Shift | Hold, click a quest or chapter image, then click where the selection goes. Let go of the key to cancel. |
+| Move Selection | Left Shift | Hold and click a quest or chapter image to move the selection. |
 | Toggle Optional | O | Makes the task or quest under the cursor optional or required. |
 | Smart Filter | Numpad + | Gives a smart filter for the open quest, or for your hotbar from the inventory. |
 | Split View | Numpad / | Opens a second chapter side by side. Press again to close. |
 | Split View Stacked | Alt + Numpad / | Opens a second chapter above the current one. |
 | Theme Editor | None | Opens or closes the theme editor in the quest book. |
 | Description Editor: JSON Fixer | ` | Runs the JSON Fixer. |
+| Description Editor: JSON Remover | None | Runs the JSON Remover. |
 | Quest Review: Pause | P | Pauses the quest review. Only counts while a review runs. |
 | Quest Review: Resume | R | Resumes the quest review, and reopens the quest book when it is closed. |
 | Quest Review: Next Quest | N | Moves the review to the next quest. |

@@ -13,7 +13,6 @@ import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.ChapterImage;
 import dev.rylex.questaddons.client.AnimatedImage;
 import dev.rylex.questaddons.client.ClickGestureGuard;
-import dev.rylex.questaddons.client.MoveSelectionHold;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -80,7 +79,6 @@ public abstract class ChapterImageButtonMixin {
 
         ((Widget) (Object) this).playClickSound();
         accessor.questaddons$setMovingObjects(true);
-        MoveSelectionHold.begin(questScreen);
         ClickGestureGuard.arm(QuestAddonsKeys.MOVE_SELECTION);
         questaddons$consumedClick = true;
         ci.cancel();

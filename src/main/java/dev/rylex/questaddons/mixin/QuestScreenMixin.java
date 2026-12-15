@@ -1,6 +1,7 @@
 package dev.rylex.questaddons.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
 import dev.ftb.mods.ftblibrary.ui.GuiHelper;
@@ -8,13 +9,14 @@ import dev.ftb.mods.ftblibrary.ui.Theme;
 import dev.ftb.mods.ftblibrary.ui.Widget;
 import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
+import dev.ftb.mods.ftbquests.client.gui.quests.QuestButton;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.net.EditObjectMessage;
+import dev.ftb.mods.ftbquests.quest.ChapterImage;
 import dev.ftb.mods.ftbquests.quest.Movable;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.rylex.questaddons.client.BoxSelectState;
 import dev.rylex.questaddons.client.EditModeHint;
-import dev.rylex.questaddons.client.MoveSelectionHold;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import dev.rylex.questaddons.client.QuestWindows;
 import java.util.Optional;
@@ -30,6 +32,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class QuestScreenMixin {
     @Shadow
     abstract Optional<Movable> getHoveredObject();
+
+    @ModifyReturnValue(method = "getHoveredObject", at = @At("RETURN"))
+    private Optional<Movable> questaddons$questOverImage(Optional<Movable> original) {
+        if (original.isEmpty() || !(original.get() instanceof ChapterImage)) {
+            return original;
+        }
+        for (Widget widget : ((QuestScreen) (Object) this).questPanel.getWidgets()) {
+            if (widget instanceof QuestButton button && widget.isMouseOver()) {
+                return Optional.of(button.moveAndDeleteFocus());
+            }
+        }
+        return original;
+    }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void questaddons$toggleHoveredQuestOptional(Key key, CallbackInfoReturnable<Boolean> cir) {
@@ -90,15 +105,6 @@ public abstract class QuestScreenMixin {
     private void questaddons$updateQuestWindows(
             GuiGraphics graphics, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
         QuestWindows.update((QuestScreen) (Object) this);
-    }
-
-    @Inject(method = "drawBackground", at = @At("HEAD"))
-    private void questaddons$cancelReleasedMove(
-            GuiGraphics graphics, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
-        QuestScreenAccessor accessor = (QuestScreenAccessor) this;
-        if (MoveSelectionHold.releasedWhileMoving((QuestScreen) (Object) this, accessor.questaddons$movingObjects())) {
-            accessor.questaddons$setMovingObjects(false);
-        }
     }
 
     @Inject(method = "addWidgets", at = @At("TAIL"))
