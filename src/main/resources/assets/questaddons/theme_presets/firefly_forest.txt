@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/firefly_forest/background.png; tile_size=256
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/firefly_forest/panel.png; tile_size=64; padding=1
+key_reference_background:     questaddons:textures/gui/skins/firefly_forest/panel.png; tile_size=64
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/firefly_forest/panel.png; tile_size=64; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #50A0D868
+selected_chapter_highlight_2: #10A0D868
+text_color:                   #E4EED6
+hover_text_color:             #F0E878
+disabled_text_color:          #75866C
+quest_view_title:             #B8DC8C
+tasks_text_color:             #9CD0FF
+rewards_text_color:           #FFCC62
+widget_border:                #3E6238
+widget_background:            #28B0E070
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/firefly_forest/button.png; tile_size=32; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/firefly_forest/button.png; tile_size=32; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

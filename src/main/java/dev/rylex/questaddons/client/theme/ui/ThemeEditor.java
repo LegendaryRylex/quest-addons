@@ -400,8 +400,8 @@ public final class ThemeEditor {
             FocusedFields.blur(current);
             return false;
         }
-        gui.getContextMenu().ifPresent(menu -> gui.closeContextMenu());
         if (button == MouseButton.BACK.id) {
+            gui.getContextMenu().ifPresent(menu -> gui.closeContextMenu());
             return true;
         }
         current.updateMouseOver((int) x, (int) y);
@@ -409,6 +409,9 @@ public final class ThemeEditor {
             blurUnlessHovered(current);
         }
         current.mousePressed(MouseButton.get(button));
+        if (!choosing) {
+            gui.getContextMenu().ifPresent(menu -> gui.closeContextMenu());
+        }
         return true;
     }
 

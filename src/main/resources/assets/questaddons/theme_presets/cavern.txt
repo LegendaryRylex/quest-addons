@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/cavern/background.png; tile_size=256
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/cavern/panel.png; tile_size=64; padding=1
+key_reference_background:     questaddons:textures/gui/skins/cavern/panel.png; tile_size=64
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/cavern/panel.png; tile_size=64; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #5060C0A8
+selected_chapter_highlight_2: #1060C0A8
+text_color:                   #E0E6E2
+hover_text_color:             #8CF0D0
+disabled_text_color:          #76807E
+quest_view_title:             #A4D8CC
+tasks_text_color:             #94C4F0
+rewards_text_color:           #F4C46C
+widget_border:                #3C5458
+widget_background:            #2878D8C0
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/cavern/button.png; tile_size=32; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/cavern/button.png; tile_size=32; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 public final class ThemeElements {
     private static final String KEY = "questaddons.theme.element.";
     private static final String QUESTS = "dev.ftb.mods.ftbquests.client.gui.quests.";
+    private static final String OWN = "dev.rylex.questaddons.client.";
     private static final String LIBRARY = "dev.ftb.mods.ftblibrary.client.gui.widget.";
     private static final List<String> LINES = List.of(
             "dependency_line_texture",
@@ -45,7 +46,13 @@ public final class ThemeElements {
         define(
                 "book",
                 List.of(QUESTS + "QuestScreen"),
-                List.of("background", "quest_spacing", "pinned_quest_size", "full_screen_quest"));
+                List.of(
+                        "background",
+                        "quest_spacing",
+                        "pinned_quest_size",
+                        "full_screen_quest",
+                        "widget_border",
+                        "widget_background"));
         define(
                 "map",
                 List.of(QUESTS + "QuestPanel"),
@@ -55,6 +62,7 @@ public final class ThemeElements {
                 List.of(QUESTS + "QuestButton", QUESTS + "QuestLinkButton"),
                 concat(
                         List.of(
+                                "icon",
                                 "quest_completed_color",
                                 "quest_started_color",
                                 "quest_not_started_color",
@@ -67,7 +75,7 @@ public final class ThemeElements {
                                 "link_icon",
                                 "dependency_highlight_color",
                                 "dependency_highlight_speed"),
-                        List.of()));
+                        LINES));
         define(
                 "chapter_image",
                 List.of(QUESTS + "ChapterImageButton"),
@@ -92,7 +100,9 @@ public final class ThemeElements {
                         "move_up_icon",
                         "move_down_icon",
                         "pin_icon_on",
-                        "pin_icon_off"));
+                        "pin_icon_off",
+                        "icon",
+                        "modpack_icon"));
         define(
                 "chapter_list",
                 List.of(QUESTS + "ChapterPanel", QUESTS + "ExpandChaptersButton"),
@@ -186,9 +196,34 @@ public final class ThemeElements {
                         "undo_icon",
                         "redo_icon"));
         define(
+                "key_reference",
+                List.of(QUESTS + "OtherButtonsPanelTop$KeyReferenceButton"),
+                List.of("key_reference_background", "widget_background", "button", "hover_button"));
+        define(
                 "menu",
-                List.of(LIBRARY + "ContextMenu"),
-                List.of("context_menu", "text_color", "hover_text_color", "disabled_text_color"));
+                List.of(LIBRARY + "ContextMenu", LIBRARY + "ContextButton", LIBRARY + "ContextMenu$CSeparator"),
+                List.of(
+                        "context_menu",
+                        "text_color",
+                        "hover_text_color",
+                        "disabled_text_color",
+                        "edit_icon",
+                        "delete_icon",
+                        "move_up_icon",
+                        "move_down_icon",
+                        "add_icon",
+                        "close_icon",
+                        "reload_icon",
+                        "check_icon",
+                        "wiki_icon"));
+        define(
+                "search",
+                List.of(
+                        OWN + "QuestSearchBar",
+                        OWN + "QuestSearchOverlay",
+                        OWN + "QuestSearchOverlay$SearchBox",
+                        OWN + "QuestSearchOverlay$ResultRow"),
+                List.of("quest_view_background", "widget_background", "widget_border", "text_color"));
         define(
                 "scroll_bar",
                 List.of(LIBRARY + "PanelScrollBar", LIBRARY + "ScrollBar"),

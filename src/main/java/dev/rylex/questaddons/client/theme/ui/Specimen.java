@@ -18,13 +18,12 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
 
 public final class Specimen extends Widget {
     private static final String KEY = "questaddons.theme.preview.";
     private static final int BOOK = 96;
-    private static final int WIDGETS = 50;
+    private static final int WIDGETS = 70;
     private static final int ICON = 13;
 
     private record Hit(int x, int y, int w, int h, String key) {}
@@ -262,11 +261,7 @@ public final class Specimen extends Widget {
             IconHelper.renderIcon(color, graphics, x, y, w, h);
             return;
         }
-        double time = Util.getMillis() / 1000.0;
-        float offset = (float) ((time * speed / 20.0) % 1.0);
-        float u0 = -offset;
-        float u1 = u0 + w / (float) Math.max(4, h * 4);
-        QuadRender.scrolling(graphics, image.texture, x, y, w, h, u0, u1, color.rgba());
+        LinePreview.draw(graphics, image.texture, x, y, w, h, color.rgba(), speed);
     }
 
     private void drawWidgets(GuiGraphicsExtractor graphics, Theme theme, QuestObjectBase context, int x, int y, int w) {
@@ -316,6 +311,27 @@ public final class Specimen extends Widget {
                 rowY + 4,
                 menuW - 8,
                 color("text_color", context).rgba());
+        int keyY = rowY + 22;
+        int keyW = w - 21;
+        icon(graphics, "key_reference_background", context, x + 4, keyY, keyW, 18);
+        hit(x + 4, keyY, keyW, 18, "key_reference_background");
+        int keyHalf = (keyW - 12) / 2;
+        Ui.textFit(
+                graphics,
+                theme,
+                Component.translatable(KEY + "key_reference"),
+                x + 8,
+                keyY + 5,
+                keyHalf,
+                0xFF000000 | ChatFormatting.YELLOW.getColor());
+        Ui.textFit(
+                graphics,
+                theme,
+                Component.translatable(KEY + "key_reference_line"),
+                x + 12 + keyHalf,
+                keyY + 5,
+                keyHalf,
+                0xFF000000 | ChatFormatting.GRAY.getColor());
         int barX = x + w - 9;
         icon(graphics, "scroll_bar_background", context, barX, y + 4, 6, WIDGETS - 8);
         hit(barX, y + 4, 6, WIDGETS - 8, "scroll_bar_background");

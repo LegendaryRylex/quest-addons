@@ -1,0 +1,6 @@
+[*]
+dependency_line_completed_color:    #FFFFFF
+dependency_line_uncompleted_color:  #C8C8C8
+dependency_line_unavailable_color:  #787878
+dependency_line_requires_color:     #FFFFFF
+dependency_line_required_for_color: #FFFFFF

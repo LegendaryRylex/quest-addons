@@ -55,6 +55,7 @@
     "TaskButtonMixin",
     "TextUtilsDividerMixin",
     "ThemeLoaderInvoker",
+    "ViewQuestLinksButtonMixin",
     "ViewQuestPanelMixin"
   ],
   "injectors": {

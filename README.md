@@ -38,11 +38,22 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Theme editor.** The Theme Editor side button opens a panel beside the quest book that edits every theme property, and the book behind it changes as you edit.
     - Colours have a picker with an eyedropper, recent and theme colours, and a readability check for text. Icons and backgrounds are built layer by layer from colours, textures, items and outlines. Browse picks a game texture or a PNG from your computer, which is copied into the theme on save and into the pack with Write into the pack. Numbers have sliders.
     - Picker: click any part of the quest book, such as a quest, the chapter list or the quest window, and the list shows only the settings that change it.
+    - Line designs: pick a dependency line from a grid of every built-in design, with search and moving previews.
     - Edits go to the whole book, one chapter, one quest or any section of the pack's theme. A note says when a pack section hides your value, with a button to edit it there.
     - Values the game cannot use, such as a missing texture or an unknown colour name, are flagged, and the Problems filter lists them.
     - Save keeps the theme for you alone in `config/questaddons/theme`. Unsaved changes survive a restart, and undo, presets, copy and paste work across the whole theme.
     - Write into the pack merges the theme into `kubejs/assets/ftbquests/ftb_quests_theme.txt` and reloads, for pack makers in edit mode.
 - **Dependency outline.** `dependency_highlight_color` sets the outline's colour and `dependency_highlight_speed` how fast it pulses, `0` for steady. Both take theme selectors, so a chapter or quest can have its own.
+- **Animated dependency lines.** A line texture with an `animation` section in its `.mcmeta` plays its frames all the time, and still scrolls while a quest is hovered.
+- **Animated backgrounds.** A background texture with an `animation` section plays its frames too. Give it to the whole book or to one chapter.
+
+### Built-in art
+
+- **Dependency lines.** White designs, such as chain, rope and runes, take the theme's line colours. Full-colour ones, such as lava, redstone and vines, go with the Full-colour Lines preset.
+- **Theme presets.** Textured themes such as Old Parchment, Dungeon Stone and Starfield, animated ones such as Night Sky, Cavern and Snowfall, and icon sets to put on top of any theme.
+- **Quest shapes.** Shield, Skull, Flame and more, in the same Shape picker as the normal ones.
+- **Chapter images.** Animated magic circles and scenes, runes, banners, signs, arrows and step badges. The runes and decorations also come in white, to colour with the image's colour setting.
+- **Fonts.** Runic, handwritten and header fonts for quest text.
 
 ### Editing quests
 
@@ -51,7 +62,8 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Quick Edit Properties.** Right-click a selected quest to edit the settings of every selected quest at once: shape, size, visibility, dependencies, dependency lines and misc. A setting the quests don't share reads Mixed.
 - **Change Shape for All.** Right-click a selected quest to give every selected quest the same shape.
 - **Clear one reward type.** Right-click a selected quest and pick Clear rewards from all to get a menu with All and each reward type the selection has, so you can remove just one type.
-- **Option menus.** Settings with more than two choices, such as Shape or Visual Preset, open a menu of every option when clicked instead of cycling through them.
+- **Shape picker.** Every quest shape setting opens a grid that shows what each shape looks like, with search.
+- **Option menus.** Settings with more than two choices, such as Visual Preset, open a menu of every option when clicked instead of cycling through them.
 - **Skip confirmations.** Hold Shift to skip any confirmation screen, or press Enter to accept one.
 - **Toggle Optional.** Hover a task or quest and press the key to make it optional or required.
 - **Split View.** Open a second chapter side by side or stacked, with both halves editable, from the Split View side button (right-click to stack) or its keys. It stays open through a trip to the recipe viewer.
@@ -85,6 +97,14 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Items and blocks.** `{image:item:minecraft:diamond ...}` draws an item or block as it looks in an inventory, with its tooltip on hover and its recipes on click.
 - **Hover text and click actions** work as they do on a whole-line image.
 - **Insert Inline Image and Insert Side Image** add images, items or blocks at the cursor, with a Keep aspect choice.
+
+## FTB Quests fixes
+
+- **Quest keys over chapter images.** Force complete, reset, delete and the other quest keys act on the quest under the cursor, not on a chapter image behind it.
+- **Change Size for all on quest links.** A selected quest link takes the new size itself, instead of passing it to the quest it links to.
+- **Change Size for all on big selections.** Every selected quest keeps its new size, not only the first 32.
+- **Selections holding a chapter image.** The quest book no longer crashes when it reopens with a chapter image in the selection.
+- **Numpad Enter** works wherever Enter does, such as Shift + Enter to save the text editor or the colour picker.
 
 ## Keybinds
 
@@ -157,3 +177,7 @@ All start on except Client Only.
 - **JEI**: Recipe links and the JEI search mode for items and fluids.
 - **FTB XMod Compat**: Opening recipes from item and fluid names, and GuideMe and Patchouli links.
 - **NEI Features for JEI**: Its keys in the quest book and on pinned quests.
+
+### FTB Quests fixes
+
+- **View Quest Links.** Picking a link scrolls the map to it, instead of to a spot that uses its X position for both axes.

@@ -11,9 +11,11 @@ import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
+import dev.rylex.questaddons.client.DesignPicker;
 import dev.rylex.questaddons.client.OptionMenu;
 import dev.rylex.questaddons.client.theme.ColorMath;
 import dev.rylex.questaddons.client.theme.IconSpec;
+import dev.rylex.questaddons.client.theme.LineDesigns;
 import dev.rylex.questaddons.client.theme.LiveTheme;
 import dev.rylex.questaddons.client.theme.ThemeCatalog;
 import dev.rylex.questaddons.client.theme.ThemeImages;
@@ -36,6 +38,7 @@ public final class IconEditor extends ValueEditor {
     private static final int PREVIEW = 34;
     private static final int LAYER = 15;
     private static final int LINE = 18;
+    private static final int PICKER_Z = 300;
 
     public enum Kind {
         NONE("none", Icons.CANCEL),
@@ -262,6 +265,11 @@ public final class IconEditor extends ValueEditor {
 
     private void buildDetail() {
         detail.clear();
+        if (ThemeValues.needsTextureFile(entry)) {
+            line(new FlatButton(this, Component.translatable(KEY + "line_designs"), (button, mouse) -> pickLine(button))
+                    .icon(Icons.ART)
+                    .tooltip(Component.translatable(KEY + "line_designs.tooltip")));
+        }
         if (spec.layers().isEmpty()) {
             return;
         }
@@ -380,6 +388,28 @@ public final class IconEditor extends ValueEditor {
         seen = text;
         write(text);
         rawField.force(text);
+    }
+
+    private void pickLine(Widget anchor) {
+        String current = spec.layers().isEmpty() ? "" : layer().base().toLowerCase(Locale.ROOT);
+        List<DesignPicker.Entry> entries = new ArrayList<>();
+        for (LineDesigns.Design design : LineDesigns.all()) {
+            String texture = design.texture().toString();
+            entries.add(new DesignPicker.Entry(
+                    design.name(),
+                    texture,
+                    Icon.empty(),
+                    new LinePreview(design.texture()),
+                    current.equals(texture),
+                    () -> {
+                        spec = IconSpec.of(new ArrayList<>(List.of(IconSpec.Layer.parse(texture))));
+                        selected = 0;
+                        custom = -1;
+                        commit();
+                    },
+                    design.fullColour() ? Component.translatable(KEY + "line_full_colour") : null));
+        }
+        DesignPicker.open(anchor, entries, DesignPicker.Style.LINES, PICKER_Z);
     }
 
     private void browse(Widget anchor) {

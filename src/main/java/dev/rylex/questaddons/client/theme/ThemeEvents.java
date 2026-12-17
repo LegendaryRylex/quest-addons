@@ -12,6 +12,9 @@ public final class ThemeEvents {
     public static void init(IEventBus modBus) {
         modBus.addListener(FMLClientSetupEvent.class, event -> ThemeSession.init());
         modBus.addListener(AddPackFindersEvent.class, ThemeImages::addPackFinder);
-        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> LiveTheme.update());
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            LiveTheme.update();
+            ThemeTextures.update();
+        });
     }
 }

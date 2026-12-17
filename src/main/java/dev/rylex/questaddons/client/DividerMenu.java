@@ -571,11 +571,11 @@ public final class DividerMenu extends ModalPanel {
                     design.name(),
                     id,
                     Icon.empty(),
-                    () -> apply.apply(id),
+                    DesignPicker.divider(() -> apply.apply(id)),
                     current.equals(id),
                     () -> set(apply.apply(id))));
         });
-        DesignPicker.open(row, entries, Z + 100);
+        DesignPicker.open(row, entries, DesignPicker.Style.DIVIDERS, Z + 100);
     }
 
     private <E> void pickEnum(Row row, E[] values, E current, String key, Function<E, String> id, Consumer<E> picked) {

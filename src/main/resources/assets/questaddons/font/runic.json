@@ -1,0 +1,27 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "questaddons:font/runic.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "!',-.0123456789:",
+        "?ABCDEFGHIJKLMNO",
+        "PQRSTUVWXYZabcde",
+        "fghijklmnopqrstu",
+        "vwxyz\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        " ": 4
+      }
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

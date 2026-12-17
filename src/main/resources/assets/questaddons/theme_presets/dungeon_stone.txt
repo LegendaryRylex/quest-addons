@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/dungeon/background.png; tile_size=128
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/dungeon/panel.png; tile_size=64; padding=1
+key_reference_background:     questaddons:textures/gui/skins/dungeon/panel.png; tile_size=64
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/dungeon/panel.png; tile_size=64; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #50C6DE8C
+selected_chapter_highlight_2: #10C6DE8C
+text_color:                   #DAD6CA
+hover_text_color:             #C6DE8C
+disabled_text_color:          #7C7F80
+quest_view_title:             #AEB696
+tasks_text_color:             #8FB0FF
+rewards_text_color:           #FFB44A
+widget_border:                #0E0F10
+widget_background:            #26C6DE8C
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/dungeon/button.png; tile_size=32; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/dungeon/button.png; tile_size=32; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

@@ -32,40 +32,87 @@ import org.jetbrains.annotations.Nullable;
 
 public final class DesignPicker extends ModalPanel {
     private static final String KEY = "questaddons.gui.insert_divider.picker";
+    private static final String SHAPE_KEY = "questaddons.gui.shape_picker";
     private static final int PAD = 4;
     private static final int HEADER = 14;
     private static final int SCROLL_WIDTH = 6;
-    private static final int COMPACT_WIDTH = 230;
     private static final int COMPACT_HEIGHT = 150;
     private static final int COMPACT_PREVIEW = 100;
     private static final int ROW_MIN = 12;
     private static final int ROW_PREVIEW_MAX = 16;
-    private static final int TILE_WIDTH = 160;
-    private static final int TILE_PREVIEW = 20;
     private static final int TILE_GAP = 4;
+    private static final int SWATCH_NAME = 37;
+    private static final int SWATCH_HEIGHT = 47;
     private static final int MARGIN = 10;
     private static final Color4I PREVIEW_BACK = Color4I.BLACK.withAlpha(60);
     private static final Color4I HOVER = Color4I.WHITE.withAlpha(33);
     private static final Color4I CURRENT = Color4I.rgb(0x55AAFF).withAlpha(60);
     private static final Color4I GHOST = Color4I.rgb(0x8A8A8A);
 
-    private static boolean expanded;
-
     private final List<Entry> entries;
     private final Widget anchor;
+    private final Style style;
     private final SearchBox box;
     private final SimpleButton toggle;
     private final Results results;
     private final PanelScrollBar scrollBar;
     private final List<Entry> shown = new ArrayList<>();
 
+    public enum Style {
+        DIVIDERS(KEY, 230, 160, 20, false),
+        LINES(KEY, 230, 190, 32, true),
+        SHAPES(SHAPE_KEY, 458, 84, 32, false);
+
+        private final String key;
+        private final int width;
+        private final int tileWidth;
+        private final int tilePreview;
+        private boolean expanded;
+
+        Style(String key, int width, int tileWidth, int tilePreview, boolean expanded) {
+            this.key = key;
+            this.width = width;
+            this.tileWidth = tileWidth;
+            this.tilePreview = tilePreview;
+            this.expanded = expanded;
+        }
+    }
+
+    public interface Preview {
+        int height();
+
+        void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h);
+    }
+
+    private record DividerPreview(Supplier<DividerTag> tag) implements Preview {
+        @Override
+        public int height() {
+            return DividerRender.of(tag.get()).partHeight();
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+            DividerRender.of(tag.get()).draw(graphics, x, y, w, h);
+        }
+    }
+
+    public static Preview divider(Supplier<DividerTag> tag) {
+        return new DividerPreview(tag);
+    }
+
     public record Entry(
             Component name,
             String id,
             Icon icon,
-            @Nullable Supplier<DividerTag> preview,
+            @Nullable Preview preview,
             boolean current,
-            Runnable picked) {
+            Runnable picked,
+            @Nullable Component note) {
+        public Entry(
+                Component name, String id, Icon icon, @Nullable Preview preview, boolean current, Runnable picked) {
+            this(name, id, icon, preview, current, picked, null);
+        }
+
         boolean matches(String query) {
             if (query.isEmpty()) {
                 return true;
@@ -80,19 +127,20 @@ public final class DesignPicker extends ModalPanel {
         }
     }
 
-    private DesignPicker(BaseScreen screen, Widget anchor, List<Entry> entries, int z) {
+    private DesignPicker(BaseScreen screen, Widget anchor, List<Entry> entries, Style style, int z) {
         super(screen);
         this.anchor = anchor;
+        this.style = style;
         this.entries = entries;
         this.box = new SearchBox();
         this.toggle =
                 new SimpleButton(this, Component.empty(), Icons.EXPAND, (button, mouse) -> {
-                    expanded = !expanded;
+                    style.expanded = !style.expanded;
                     layout();
                 }) {
                     @Override
                     public void addMouseOverText(TooltipList list) {
-                        list.add(Component.translatable(KEY + (expanded ? ".collapse" : ".expand")));
+                        list.add(Component.translatable(KEY + (style.expanded ? ".collapse" : ".expand")));
                     }
                 };
         this.results = new Results();
@@ -103,9 +151,9 @@ public final class DesignPicker extends ModalPanel {
         filter();
     }
 
-    public static void open(Widget anchor, List<Entry> entries, int z) {
+    public static void open(Widget anchor, List<Entry> entries, Style style, int z) {
         BaseScreen screen = anchor.getGui();
-        DesignPicker picker = new DesignPicker(screen, anchor, entries, z);
+        DesignPicker picker = new DesignPicker(screen, anchor, entries, style, z);
         screen.pushModalPanel(picker);
         picker.layout();
         picker.box.setFocused(true);
@@ -118,21 +166,21 @@ public final class DesignPicker extends ModalPanel {
 
     private void layout() {
         BaseScreen screen = getGui();
-        toggle.setIcon(expanded ? Icons.COLLAPSE : Icons.EXPAND);
+        toggle.setIcon(style.expanded ? Icons.COLLAPSE : Icons.EXPAND);
         int screenW = Minecraft.getInstance().getWindow().getGuiScaledWidth();
         int screenH = Minecraft.getInstance().getWindow().getGuiScaledHeight();
         int w;
         int h;
         int x;
         int y;
-        if (expanded) {
+        if (style.expanded) {
             w = screenW - MARGIN * 2;
-            h = screenH - MARGIN * 2;
+            h = Math.min(gridHeight(w), screenH - MARGIN * 2);
             x = MARGIN;
-            y = MARGIN;
+            y = (screenH - h) / 2;
         } else {
-            w = Math.min(COMPACT_WIDTH, screenW - MARGIN * 2);
-            h = Math.min(COMPACT_HEIGHT, screenH - MARGIN * 2);
+            w = Math.min(style.width, screenW - MARGIN * 2);
+            h = Math.min(style == Style.SHAPES ? gridHeight(w) : COMPACT_HEIGHT, screenH - MARGIN * 2);
             x = Mth.clamp(anchor.getX(), MARGIN, screenW - MARGIN - w);
             int below = anchor.getY() + anchor.height;
             y = below + h <= screenH - MARGIN ? below : Math.max(MARGIN, anchor.getY() - h);
@@ -140,7 +188,7 @@ public final class DesignPicker extends ModalPanel {
         x -= screen.getX();
         y -= screen.getY();
         setPosAndSize(x, y, w, h);
-        int boxWidth = w - PAD * 3 - HEADER;
+        int boxWidth = style == Style.SHAPES ? w - PAD * 2 : w - PAD * 3 - HEADER;
         box.setPosAndSize(PAD, PAD, boxWidth, HEADER);
         toggle.setPosAndSize(w - PAD - HEADER, PAD, HEADER, HEADER);
         int listTop = PAD * 2 + HEADER;
@@ -149,6 +197,30 @@ public final class DesignPicker extends ModalPanel {
         scrollBar.setPosAndSize(w - PAD - SCROLL_WIDTH, listTop, SCROLL_WIDTH, listHeight);
         results.refreshWidgets();
         results.setScrollY(0);
+    }
+
+    private int columns(int listWidth) {
+        return Math.max(1, (listWidth + TILE_GAP) / (style.tileWidth + TILE_GAP));
+    }
+
+    private int tileHeight(Entry entry) {
+        if (style == Style.SHAPES) {
+            return SWATCH_HEIGHT;
+        }
+        return ROW_MIN + (entry.preview() == null ? 0 : Math.max(ROW_MIN, previewHeight(entry, style.tilePreview)) + 4);
+    }
+
+    private int gridHeight(int panelWidth) {
+        int columns = columns(panelWidth - PAD * 3 - SCROLL_WIDTH);
+        int total = HEADER + PAD * 3 - TILE_GAP;
+        for (int start = 0; start < entries.size(); start += columns) {
+            total += TILE_GAP
+                    + entries.subList(start, Math.min(entries.size(), start + columns)).stream()
+                            .mapToInt(this::tileHeight)
+                            .max()
+                            .orElse(0);
+        }
+        return total;
     }
 
     private void pick(Entry entry) {
@@ -161,7 +233,9 @@ public final class DesignPicker extends ModalPanel {
         add(results);
         add(scrollBar);
         add(box);
-        add(toggle);
+        if (style != Style.SHAPES) {
+            add(toggle);
+        }
     }
 
     @Override
@@ -185,7 +259,7 @@ public final class DesignPicker extends ModalPanel {
         if (shown.isEmpty()) {
             theme.drawString(
                     graphics,
-                    Component.translatable(KEY + ".none"),
+                    Component.translatable(style.key + ".none"),
                     results.getX() + results.width / 2,
                     results.getY() + PAD,
                     GHOST,
@@ -194,15 +268,13 @@ public final class DesignPicker extends ModalPanel {
     }
 
     private static int previewHeight(Entry entry, int max) {
-        return entry.preview() == null
-                ? 0
-                : Math.min(max, DividerRender.of(entry.preview().get()).partHeight());
+        return entry.preview() == null ? 0 : Math.min(max, entry.preview().height());
     }
 
     private static void drawPreview(GuiGraphicsExtractor graphics, Entry entry, int x, int y, int w, int h) {
         IconHelper.renderIcon(PREVIEW_BACK, graphics, x, y, w, h);
         if (entry.preview() != null) {
-            DividerRender.of(entry.preview().get()).draw(graphics, x + 2, y, w - 4, h);
+            entry.preview().draw(graphics, x + 2, y, w - 4, h);
         }
     }
 
@@ -244,7 +316,7 @@ public final class DesignPicker extends ModalPanel {
             if (getText().isEmpty()) {
                 theme.drawString(
                         graphics,
-                        Component.translatable(KEY + ".search").withStyle(ChatFormatting.ITALIC),
+                        Component.translatable(style.key + ".search").withStyle(ChatFormatting.ITALIC),
                         x + 4,
                         y + (h - 8) / 2,
                         GHOST,
@@ -260,12 +332,15 @@ public final class DesignPicker extends ModalPanel {
 
         @Override
         public void addWidgets() {
-            shown.forEach(entry -> add(expanded ? new Tile(this, entry) : new Row(this, entry)));
+            shown.forEach(entry -> add(
+                    style == Style.SHAPES
+                            ? new Swatch(this, entry)
+                            : style.expanded ? new Tile(this, entry) : new Row(this, entry)));
         }
 
         @Override
         public void alignWidgets() {
-            if (!expanded) {
+            if (style != Style.SHAPES && !style.expanded) {
                 int y = 0;
                 for (Widget widget : widgets) {
                     widget.setPosAndSize(0, y, width, widget.height);
@@ -273,7 +348,7 @@ public final class DesignPicker extends ModalPanel {
                 }
                 return;
             }
-            int columns = Math.max(1, (width + TILE_GAP) / (TILE_WIDTH + TILE_GAP));
+            int columns = columns(width);
             int tileWidth = (width - TILE_GAP * (columns - 1)) / columns;
             int x = 0;
             int y = 0;
@@ -325,6 +400,9 @@ public final class DesignPicker extends ModalPanel {
             if (!entry.id().isEmpty()) {
                 list.add(Component.literal(entry.id()).withStyle(ChatFormatting.GRAY));
             }
+            if (entry.note() != null) {
+                list.add(entry.note());
+            }
         }
     }
 
@@ -352,11 +430,28 @@ public final class DesignPicker extends ModalPanel {
         }
     }
 
+    private final class Swatch extends Choice {
+        private Swatch(Panel panel, Entry entry) {
+            super(panel, entry);
+            setHeight(tileHeight(entry));
+        }
+
+        @Override
+        public void draw(GuiGraphicsExtractor graphics, Theme theme, int x, int y, int w, int h) {
+            drawBack(graphics, x, y, w, h);
+            if (entry.preview() != null) {
+                int size = entry.preview().height();
+                entry.preview().draw(graphics, x + (w - size) / 2, y + 3, size, size);
+            }
+            FormattedText name = theme.trimStringToWidth(entry.name(), w - 2);
+            theme.drawString(graphics, name, x + w / 2, y + SWATCH_NAME, textColor(theme), Theme.CENTERED);
+        }
+    }
+
     private final class Tile extends Choice {
         private Tile(Panel panel, Entry entry) {
             super(panel, entry);
-            setHeight(ROW_MIN
-                    + (entry.preview() == null ? 0 : Math.max(ROW_MIN, previewHeight(entry, TILE_PREVIEW)) + 4));
+            setHeight(tileHeight(entry));
         }
 
         @Override

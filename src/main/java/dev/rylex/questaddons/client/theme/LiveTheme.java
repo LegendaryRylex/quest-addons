@@ -26,12 +26,14 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -251,6 +253,26 @@ public final class LiveTheme {
             }
         }
         return value;
+    }
+
+    public static List<String> liveValues(String key) {
+        return liveMap.values().stream()
+                .map(properties -> properties.properties.get(key))
+                .filter(Objects::nonNull)
+                .map(raw -> ThemeImages.preview(expand(raw, null)))
+                .distinct()
+                .toList();
+    }
+
+    public static Set<Identifier> textures() {
+        Set<Identifier> found = new LinkedHashSet<>();
+        liveMap.values().forEach(properties -> properties.properties.values().stream()
+                .map(ThemeImages::preview)
+                .flatMap(value -> ThemeValues.textures(value).stream())
+                .map(Identifier::tryParse)
+                .filter(Objects::nonNull)
+                .forEach(found::add));
+        return found;
     }
 
     public static Set<String> variables(String raw) {

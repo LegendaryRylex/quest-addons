@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/parchment/background.png; tile_size=128
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/parchment/chapters.png; tile_size=64; padding=1
+key_reference_background:     questaddons:textures/gui/skins/parchment/panel.png; tile_size=64
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/parchment/panel.png; tile_size=64; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #585A3A1E
+selected_chapter_highlight_2: #105A3A1E
+text_color:                   #2E2114
+hover_text_color:             #7A2E12
+disabled_text_color:          #8C7B60
+quest_view_title:             #4E3218
+tasks_text_color:             #24427E
+rewards_text_color:           #804200
+widget_border:                #3B2B1C
+widget_background:            #2A5A3A1E
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/parchment/button.png; tile_size=16; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/parchment/button.png; tile_size=16; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

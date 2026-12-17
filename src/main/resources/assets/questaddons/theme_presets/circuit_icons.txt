@@ -1,0 +1,18 @@
+[*]
+check_icon:           questaddons:textures/gui/icons/tech_circuit/check_icon.png
+lock_icon:            questaddons:textures/gui/icons/tech_circuit/lock_icon.png
+alert_icon:           questaddons:textures/gui/icons/tech_circuit/alert_icon.png
+pin_icon_on:          questaddons:textures/gui/icons/tech_circuit/pin_icon.png; color=#FFFFFF
+pin_icon_off:         questaddons:textures/gui/icons/tech_circuit/pin_icon.png; color=#8C8C8C
+close_icon:           questaddons:textures/gui/icons/tech_circuit/close_icon.png
+settings_icon:        questaddons:textures/gui/icons/tech_circuit/settings_icon.png
+save_icon:            questaddons:textures/gui/icons/tech_circuit/save_icon.png
+link_icon:            questaddons:textures/gui/icons/tech_circuit/link_icon.png
+hidden_icon:          questaddons:textures/gui/icons/tech_circuit/hidden_icon.png
+wiki_icon:            questaddons:textures/gui/icons/tech_circuit/wiki_icon.png
+guide_icon:           questaddons:textures/gui/icons/tech_circuit/guide_icon.png
+shop_icon:            questaddons:textures/gui/icons/tech_circuit/shop_icon.png
+collect_rewards_icon: questaddons:textures/gui/icons/tech_circuit/collect_rewards_icon.png
+emergency_items_icon: questaddons:textures/gui/icons/tech_circuit/emergency_items_icon.png
+reward_table_icon:    questaddons:textures/gui/icons/tech_circuit/reward_table_icon.png
+edit_icon:            questaddons:textures/gui/icons/tech_circuit/edit_icon.png
