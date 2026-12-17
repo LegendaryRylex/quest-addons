@@ -1,0 +1,18 @@
+[*]
+check_icon:           questaddons:textures/gui/icons/ink/check_icon.png
+lock_icon:            questaddons:textures/gui/icons/ink/lock_icon.png
+alert_icon:           questaddons:textures/gui/icons/ink/alert_icon.png
+pin_icon_on:          questaddons:textures/gui/icons/ink/pin_icon.png; color=#F8BD1C
+pin_icon_off:         questaddons:textures/gui/icons/ink/pin_icon.png; color=#DBDBDB
+close_icon:           questaddons:textures/gui/icons/ink/close_icon.png
+settings_icon:        questaddons:textures/gui/icons/ink/settings_icon.png
+save_icon:            questaddons:textures/gui/icons/ink/save_icon.png
+link_icon:            questaddons:textures/gui/icons/ink/link_icon.png; color=#DBDBDB
+hidden_icon:          questaddons:textures/gui/icons/ink/hidden_icon.png; color=#DBDBDB
+wiki_icon:            questaddons:textures/gui/icons/ink/wiki_icon.png
+guide_icon:           questaddons:textures/gui/icons/ink/guide_icon.png; color=#EF9E1A
+shop_icon:            questaddons:textures/gui/icons/ink/shop_icon.png; color=#EF9E1A
+collect_rewards_icon: questaddons:textures/gui/icons/ink/collect_rewards_icon.png; color=#EF9E1A
+emergency_items_icon: questaddons:textures/gui/icons/ink/emergency_items_icon.png; color=#F3D9FF
+reward_table_icon:    questaddons:textures/gui/icons/ink/reward_table_icon.png
+edit_icon:            questaddons:textures/gui/icons/ink/edit_icon.png

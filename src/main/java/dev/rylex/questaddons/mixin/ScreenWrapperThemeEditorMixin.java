@@ -4,12 +4,14 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
+import dev.ftb.mods.ftblibrary.ui.ModalPanel;
 import dev.ftb.mods.ftblibrary.ui.ScreenWrapper;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.rylex.questaddons.client.theme.ui.ThemeEditor;
 import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,6 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = ScreenWrapper.class, remap = false)
 public abstract class ScreenWrapperThemeEditorMixin {
+    @Unique
+    private static final int QUESTADDONS$MODAL_BASE_Z = 10;
+
     @Shadow
     public abstract BaseScreen getGui();
 
@@ -58,8 +63,13 @@ public abstract class ScreenWrapperThemeEditorMixin {
     @ModifyExpressionValue(
             method = "render",
             at = @At(value = "INVOKE", target = "Ldev/ftb/mods/ftblibrary/ui/BaseScreen;getMaxZLevel()I"))
-    private int questaddons$liftTooltipAboveEditor(int original) {
-        return original + ThemeEditor.zBoost(getGui());
+    private int questaddons$liftTooltip(int original) {
+        BaseScreen gui = getGui();
+        int stacked = QUESTADDONS$MODAL_BASE_Z;
+        for (ModalPanel panel : ((BaseScreenAccessor) gui).questaddons$modalPanels()) {
+            stacked += panel.getExtraZlevel() + 1;
+        }
+        return Math.max(original, stacked) + ThemeEditor.zBoost(gui);
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)

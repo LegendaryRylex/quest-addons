@@ -1,0 +1,18 @@
+[*]
+check_icon:           questaddons:textures/gui/icons/tech_panel/check_icon.png
+lock_icon:            questaddons:textures/gui/icons/tech_panel/lock_icon.png
+alert_icon:           questaddons:textures/gui/icons/tech_panel/alert_icon.png
+pin_icon_on:          questaddons:textures/gui/icons/tech_panel/pin_icon.png; color=#FFFFFF
+pin_icon_off:         questaddons:textures/gui/icons/tech_panel/pin_icon.png; color=#8C8C8C
+close_icon:           questaddons:textures/gui/icons/tech_panel/close_icon.png
+settings_icon:        questaddons:textures/gui/icons/tech_panel/settings_icon.png
+save_icon:            questaddons:textures/gui/icons/tech_panel/save_icon.png
+link_icon:            questaddons:textures/gui/icons/tech_panel/link_icon.png
+hidden_icon:          questaddons:textures/gui/icons/tech_panel/hidden_icon.png
+wiki_icon:            questaddons:textures/gui/icons/tech_panel/wiki_icon.png
+guide_icon:           questaddons:textures/gui/icons/tech_panel/guide_icon.png
+shop_icon:            questaddons:textures/gui/icons/tech_panel/shop_icon.png
+collect_rewards_icon: questaddons:textures/gui/icons/tech_panel/collect_rewards_icon.png
+emergency_items_icon: questaddons:textures/gui/icons/tech_panel/emergency_items_icon.png
+reward_table_icon:    questaddons:textures/gui/icons/tech_panel/reward_table_icon.png
+edit_icon:            questaddons:textures/gui/icons/tech_panel/edit_icon.png

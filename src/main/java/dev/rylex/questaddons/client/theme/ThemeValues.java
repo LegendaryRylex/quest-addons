@@ -10,12 +10,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 public final class ThemeValues {
+    private static final Pattern TEXTURE = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+\\.png");
     private static final String KEY = "questaddons.theme.problem.";
     private static final Map<String, Boolean> TEXTURES = new HashMap<>();
     private static int texturesGeneration = -1;
@@ -205,5 +208,13 @@ public final class ThemeValues {
             text = text.substring(0, text.length() - 1);
         }
         return text;
+    }
+
+    public static List<String> textures(String value) {
+        return TEXTURE.matcher(value)
+                .results()
+                .map(MatchResult::group)
+                .distinct()
+                .toList();
     }
 }

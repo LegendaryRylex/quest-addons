@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/blueprint/background.png; tile_size=64
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/blueprint/panel.png; tile_size=32; padding=1
+key_reference_background:     questaddons:textures/gui/skins/blueprint/panel.png; tile_size=32
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/blueprint/panel.png; tile_size=32; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #50FFFFFF
+selected_chapter_highlight_2: #10FFFFFF
+text_color:                   #F2F7FF
+hover_text_color:             #FFE27A
+disabled_text_color:          #7E9CC4
+quest_view_title:             #A6CCF2
+tasks_text_color:             #9CD2FF
+rewards_text_color:           #FFC870
+widget_border:                #D6E4F4
+widget_background:            #30FFFFFF
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/blueprint/button.png; tile_size=16; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/blueprint/button.png; tile_size=16; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

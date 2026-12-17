@@ -1,0 +1,22 @@
+[*]
+background:                   questaddons:textures/gui/skins/starfield/background.png; tile_size=128
+chapter_panel_background:     hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/starfield/panel.png; tile_size=64; padding=1
+key_reference_background:     questaddons:textures/gui/skins/starfield/panel.png; tile_size=64
+context_menu:                 hollow_rectangle:{{widget_border}}; round_edges + questaddons:textures/gui/skins/starfield/panel.png; tile_size=64; padding=1
+quest_view_background:        {{context_menu}}
+quest_view_border:            {{widget_border}}
+selected_chapter_highlight_1: #5098B0FF
+selected_chapter_highlight_2: #1098B0FF
+text_color:                   #E4E8FF
+hover_text_color:             #9EE6FF
+disabled_text_color:          #6A7090
+quest_view_title:             #B8AAFF
+tasks_text_color:             #8FA6FF
+rewards_text_color:           #FFC060
+widget_border:                #3C4C7E
+widget_background:            #2898B0FF
+button:                       hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/starfield/button.png; tile_size=32; padding=1
+disabled_button:              hollow_rectangle:{{widget_border}} + questaddons:textures/gui/skins/starfield/button.png; tile_size=32; color=#FF8C8C8C; padding=1
+hover_button:                 {{button}} + {{widget_background}}; padding=1
+scroll_bar_background:        {{widget_background}}
+scroll_bar:                   {{button}} + {{widget_background}}; padding=1

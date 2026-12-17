@@ -1,11 +1,5 @@
 package dev.rylex.questaddons.client.theme.ui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ImageIcon;
@@ -21,17 +15,14 @@ import dev.rylex.questaddons.client.theme.ThemeCatalog;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 
 public final class Specimen extends Widget {
     private static final String KEY = "questaddons.theme.preview.";
     private static final int BOOK = 96;
-    private static final int WIDGETS = 50;
+    private static final int WIDGETS = 70;
     private static final int ICON = 13;
 
     private record Hit(int x, int y, int w, int h, String key) {}
@@ -259,22 +250,7 @@ public final class Specimen extends Widget {
             color.draw(graphics, x, y, w, h);
             return;
         }
-        double time = Util.getMillis() / 1000.0;
-        float offset = (float) ((time * speed / 20.0) % 1.0);
-        float u0 = -offset;
-        float u1 = u0 + w / (float) Math.max(4, h * 4);
-        Matrix4f matrix = graphics.pose().last().pose();
-        RenderSystem.setShaderTexture(0, image.texture);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        RenderSystem.enableBlend();
-        int argb = color.rgba();
-        BufferBuilder buffer =
-                Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        buffer.addVertex(matrix, x, y, 0).setUv(u0, 0).setColor(argb);
-        buffer.addVertex(matrix, x, y + h, 0).setUv(u0, 1).setColor(argb);
-        buffer.addVertex(matrix, x + w, y + h, 0).setUv(u1, 1).setColor(argb);
-        buffer.addVertex(matrix, x + w, y, 0).setUv(u1, 0).setColor(argb);
-        BufferUploader.drawWithShader(buffer.buildOrThrow());
+        LinePreview.draw(graphics, image.texture, x, y, w, h, color.rgba(), speed);
     }
 
     private void drawWidgets(GuiGraphics graphics, Theme theme, QuestObjectBase context, int x, int y, int w) {
@@ -324,6 +300,27 @@ public final class Specimen extends Widget {
                 rowY + 4,
                 menuW - 8,
                 color("text_color", context).rgba());
+        int keyY = rowY + 22;
+        int keyW = w - 21;
+        icon(graphics, "key_reference_background", context, x + 4, keyY, keyW, 18);
+        hit(x + 4, keyY, keyW, 18, "key_reference_background");
+        int keyHalf = (keyW - 12) / 2;
+        Ui.textFit(
+                graphics,
+                theme,
+                Component.translatable(KEY + "key_reference"),
+                x + 8,
+                keyY + 5,
+                keyHalf,
+                0xFF000000 | ChatFormatting.YELLOW.getColor());
+        Ui.textFit(
+                graphics,
+                theme,
+                Component.translatable(KEY + "key_reference_line"),
+                x + 12 + keyHalf,
+                keyY + 5,
+                keyHalf,
+                0xFF000000 | ChatFormatting.GRAY.getColor());
         int barX = x + w - 9;
         icon(graphics, "scroll_bar_background", context, barX, y + 4, 6, WIDGETS - 8);
         hit(barX, y + 4, 6, WIDGETS - 8, "scroll_bar_background");
