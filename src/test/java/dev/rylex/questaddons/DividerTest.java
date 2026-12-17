@@ -2,6 +2,7 @@ package dev.rylex.questaddons;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.rylex.questaddons.client.DividerColors;
@@ -80,6 +81,35 @@ class DividerTest {
                 "{@divider:diamond ruler:chain ruler_color:gray middle:none middle_color:#FF0000 flip scale:4 sections:3}",
                 divider.text());
         assertEquals(divider, parse(divider.text()));
+    }
+
+    @Test
+    void animateIsOnUnlessTurnedOff() {
+        assertTrue(parse("{@divider:lava}").rulerAnimate());
+        assertTrue(parse("{@divider:lava animate}").middleAnimate());
+        assertEquals("{@divider:lava}", parse("{@divider:lava animate:true}").text());
+        DividerTag still = parse("{@divider:lava animate:FALSE scale:2 left_flip}");
+        assertFalse(still.rulerAnimate());
+        assertFalse(still.middleAnimate());
+        assertEquals("{@divider:lava scale:2 animate:false left_flip}", still.text());
+        assertEquals(still, parse(still.text()));
+        assertFalse(still.withWidth(80)
+                .withSide(false, side -> side.withSections(2))
+                .rulerAnimate());
+    }
+
+    @Test
+    void rulerAndMiddleAnimateOnTheirOwn() {
+        DividerTag ruler = parse("{@divider:lava ruler_animate:false}");
+        assertFalse(ruler.rulerAnimate());
+        assertTrue(ruler.middleAnimate());
+        assertEquals("{@divider:lava ruler_animate:false}", ruler.text());
+        DividerTag middle = parse("{@divider:lava animate:false ruler_animate:true}");
+        assertTrue(middle.rulerAnimate());
+        assertFalse(middle.middleAnimate());
+        assertEquals("{@divider:lava middle_animate:false}", middle.text());
+        assertEquals(
+                "{@divider:lava animate:false}", middle.withRulerAnimate(false).text());
     }
 
     @Test

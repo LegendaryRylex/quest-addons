@@ -17,5 +17,6 @@ public final class QuestAddonsNetwork {
         registrar.playToServer(ClaimRewardChoice.TYPE, ClaimRewardChoice.STREAM_CODEC, ClaimRewardChoice::handle);
         registrar.playToClient(OpenRewardChoice.TYPE, OpenRewardChoice.STREAM_CODEC, OpenRewardChoice::handle);
         registrar.playToClient(ThroughputSync.TYPE, ThroughputSync.STREAM_CODEC, ThroughputSync::handle);
+        registrar.playToClient(RecipeFocusSync.TYPE, RecipeFocusSync.STREAM_CODEC, RecipeFocusSync::handle);
     }
 }

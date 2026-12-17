@@ -52,7 +52,9 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Dependency lines.** White designs, such as chain, rope and runes, take the theme's line colours. Full-colour ones, such as lava, redstone and vines, go with the Full-colour Lines preset.
 - **Theme presets.** Textured themes such as Old Parchment, Dungeon Stone and Starfield, animated ones such as Night Sky, Cavern and Snowfall, and icon sets to put on top of any theme.
 - **Quest shapes.** Shield, Skull, Flame and more, in the same Shape picker as the normal ones.
-- **Chapter images.** Animated magic circles and scenes, runes, banners, signs, arrows and step badges. The runes and decorations also come in white, to colour with the image's colour setting.
+- **Quest frames.** Chapter images to put behind a quest, each drawn to fit the quest's shape: 24 still designs such as Gilded Crown, Golden Laurel and Sandstone Temple, and 10 moving ones such as Rift, Inferno and Wisps.
+- **Magic circle parts.** Eight white rings and eight white centres to stack and colour into your own circle.
+- **Chapter images.** Animated magic circles and scenes, runes, banners, signs, arrows, and step and warning badges. The frames, runes and decorations also come in white, to colour with the image's colour setting.
 - **Fonts.** Runic, handwritten and header fonts for quest text.
 
 ### Editing quests
@@ -87,6 +89,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **JSON Fixer**, next to Convert to JSON, repairs broken JSON text lines: brackets, commas, quotes, unquoted keys, colons typed inside a key's quotes, colour names, old event formats and more. It turns codes like `&d` or `&#FF8800` into JSON styles, says what it changed, and selects the first line it couldn't fix.
 - **JSON Remover**, next to the JSON Fixer, turns the JSON text lines under the cursor or selection back into plain text. Colours and styles become `&` codes, such as `&3` or `&l`, and links and hovers are dropped.
 - **Dividers.** A `{@divider}` line draws a decorative line across the description, in a built-in design or one from a resource pack. The Insert Divider button sets its placement, width, colour, flip and sections, for both sides or each side on its own. On a line that already holds a divider, it edits that divider instead.
+- **Animated dividers.** 39 built-in designs move, such as Nether Flame, Gear and Circuit and Hourglass. A divider texture with an `animation` section in its `.mcmeta` plays its frames too, block textures such as lava included. The ruler and the middle can each be held still.
 
 ## Images in descriptions
 
@@ -94,6 +97,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Side images.** `align:left` or `align:right` puts the image beside its paragraph with the text wrapping around it. `valign:top`, `valign:center` or `valign:bottom` sets its height in the paragraph.
 - **Keep aspect.** `keep_aspect:true` fits the image inside its width and height without stretching it.
 - **Animated WebP.** A `.webp` image plays its animation inline, beside a paragraph and as a chapter image on the quest map.
+- **Smooth WebP.** `"blur": true` in the `texture` section of a `.webp` image's `.mcmeta` scales it smoothly instead of pixel by pixel, as a chapter image, inline or beside a paragraph.
 - **Items and blocks.** `{image:item:minecraft:diamond ...}` draws an item or block as it looks in an inventory, with its tooltip on hover and its recipes on click.
 - **Hover text and click actions** work as they do on a whole-line image.
 - **Insert Inline Image and Insert Side Image** add images, items or blocks at the cursor, with a Keep aspect choice.
@@ -148,6 +152,10 @@ All start on except Client Only.
 
 - **Outline dependencies on the map.** Right-click the View Dependencies arrow to outline them in each quest's own shape, including chapters and chapter groups that hold one. Right-click again to clear.
 
+### Task types
+
+- **Recipe Focus Item on every task.** Pick an item in a task's settings, and clicking the task opens that item's recipes. The item is also the icon of a task whose type has none of its own, such as Visit Dimension.
+
 ### Description editor
 
 - **Themed preview.** The preview uses the quest's chapter and pack theme, so it looks the way the quest will.
@@ -155,6 +163,7 @@ All start on except Client Only.
 
 ### Settings
 
+- **Client Only** also hides Recipe Focus Item, except on Custom tasks.
 - **JSON Fixer rules** in `config/questaddons/json_fixer.json` add a pack's own find-and-replace rules (`"find"`, `"replace"`, and `"regex": true` for a pattern), and add or remove the keys the fixer reads as a click value or a recipe action. They apply on top of the built-in rules.
 
 ### Optional mods

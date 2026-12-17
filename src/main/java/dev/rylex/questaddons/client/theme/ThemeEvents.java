@@ -1,5 +1,6 @@
 package dev.rylex.questaddons.client.theme;
 
+import dev.rylex.questaddons.client.SmoothImage;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -15,6 +16,7 @@ public final class ThemeEvents {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             LiveTheme.update();
             ThemeTextures.update();
+            SmoothImage.releaseIdle();
         });
     }
 }

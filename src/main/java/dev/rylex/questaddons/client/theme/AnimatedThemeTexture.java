@@ -19,14 +19,16 @@ import org.jetbrains.annotations.Nullable;
 
 final class AnimatedThemeTexture extends AbstractTexture implements Tickable {
     private final ResourceLocation location;
+    private final boolean moving;
     private @Nullable NativeImage sheet;
     private FrameSize size = new FrameSize(1, 1);
     private AnimationFrames frames = AnimationFrames.still();
     private int ticks;
     private int shown;
 
-    AnimatedThemeTexture(ResourceLocation location) {
+    AnimatedThemeTexture(ResourceLocation location, boolean moving) {
         this.location = location;
+        this.moving = moving;
     }
 
     @Override
@@ -55,12 +57,12 @@ final class AnimatedThemeTexture extends AbstractTexture implements Tickable {
         ticks = 0;
         blur = texture.isBlur();
         TextureUtil.prepareImage(getId(), size.width(), size.height());
-        upload(frames.at(0), texture.isClamp());
+        upload(moving ? frames.at(0) : 0, texture.isClamp());
     }
 
     @Override
     public void tick() {
-        if (frames.duration() <= 1 || Minecraft.getInstance().screen == null) {
+        if (!moving || frames.duration() <= 1 || Minecraft.getInstance().screen == null) {
             return;
         }
         ticks = (ticks + 1) % frames.duration();

@@ -5,6 +5,7 @@ import dev.ftb.mods.ftbquests.integration.RecipeModHelper;
 import dev.ftb.mods.ftbquests.quest.task.ItemTask;
 import dev.rylex.questaddons.config.PackConfig;
 import dev.rylex.questaddons.data.BucketRecipesTask;
+import dev.rylex.questaddons.data.RecipeFocusTask;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,7 +31,10 @@ public final class ItemRecipeClick {
     }
 
     public static boolean opensFluidRecipes(ItemTask task) {
-        return ((BucketRecipesTask) task).questaddons$bucketRecipes().get(PackConfig.BUCKET_OPENS_FLUID_RECIPES.get());
+        return RecipeFocusTask.focusOf(task).isEmpty()
+                && ((BucketRecipesTask) task)
+                        .questaddons$bucketRecipes()
+                        .get(PackConfig.BUCKET_OPENS_FLUID_RECIPES.get());
     }
 
     public static void showFluidOrItem(FluidStack fluid, ItemStack fallback) {

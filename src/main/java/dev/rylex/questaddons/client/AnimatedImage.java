@@ -10,7 +10,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.jetbrains.annotations.Nullable;
 
 public final class AnimatedImage {
+    private @Nullable WebPIcon shown;
     private @Nullable AnimatedImageWidget widget;
+    private @Nullable SmoothImage smooth;
 
     public void draw(Panel parent, GuiGraphics graphics, Icon icon, int x, int y, int width, int height) {
         if (!(icon instanceof WebPIcon webp)) {
@@ -18,14 +20,28 @@ public final class AnimatedImage {
             icon.draw(graphics, x, y, width, height);
             return;
         }
-        if (widget == null || !matches(widget.getIcon(), webp)) {
+        if (shown == null || !matches(shown, webp)) {
             release();
-            widget = new AnimatedImageWidget(parent, webp);
+            shown = webp;
+            if (SmoothImage.isRequested(webp)) {
+                smooth = new SmoothImage(webp);
+            } else {
+                widget = new AnimatedImageWidget(parent, webp);
+            }
+        }
+        if (smooth != null) {
+            smooth.draw(graphics, x, y, width, height);
+            return;
         }
         widget.draw(graphics, Theme.DEFAULT, x, y, width, height);
     }
 
     public void release() {
+        shown = null;
+        if (smooth != null) {
+            smooth.release();
+            smooth = null;
+        }
         if (widget != null) {
             widget.release();
             widget = null;
