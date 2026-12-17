@@ -11,10 +11,19 @@ public record DividerRender(
     public static DividerRender of(DividerTag tag) {
         return new DividerRender(
                 tag,
-                DividerDesigns.byId(tag.rulerDesign(true)),
-                DividerDesigns.byId(tag.rulerDesign(false)),
-                tag.middleDesign().map(DividerDesigns::byId).filter(design -> design.middle()
-                        .isPresent()));
+                DividerDesigns.byId(tag.rulerDesign(true), tag.rulerAnimate()),
+                DividerDesigns.byId(tag.rulerDesign(false), tag.rulerAnimate()),
+                tag.middleDesign()
+                        .map(id -> DividerDesigns.byId(id, tag.middleAnimate()))
+                        .filter(design -> design.middle().isPresent()));
+    }
+
+    public boolean rulerAnimated() {
+        return leftRuler.animation().isPresent() || rightRuler.animation().isPresent();
+    }
+
+    public boolean middleAnimated() {
+        return middleSource.flatMap(DividerDesign::animation).isPresent();
     }
 
     private Optional<Part> middlePart() {

@@ -5,10 +5,12 @@ import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import dev.rylex.questaddons.QuestAddons;
+import dev.rylex.questaddons.client.theme.ThemeTextures;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,11 +26,18 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import org.slf4j.Logger;
 
-public final class DividerDesigns extends SimplePreparableReloadListener<Map<Identifier, DividerDesign>> {
+public final class DividerDesigns extends SimplePreparableReloadListener<DividerDesigns.Prepared> {
     public static final String FOLDER = "questaddons/dividers";
     public static final Identifier LINE_ID = Identifier.parse(DividerTag.LINE);
     public static final DividerDesign LINE = new DividerDesign(
-            LINE_ID, null, 1, 1, Optional.of(new DividerDesign.Part(0, 0, 1, 1)), Optional.empty(), Optional.empty());
+            LINE_ID,
+            null,
+            1,
+            1,
+            Optional.of(new DividerDesign.Part(0, 0, 1, 1)),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
 
     private static final Map<String, DividerDesign> TEXTURES = new ConcurrentHashMap<>();
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -38,6 +47,25 @@ public final class DividerDesigns extends SimplePreparableReloadListener<Map<Ide
     private static volatile Map<Identifier, DividerDesign> designs = Map.of(LINE_ID, LINE);
 
     private DividerDesigns() {}
+
+    protected record Prepared(Map<Identifier, DividerDesign> designs, Map<Identifier, Identifier> animated) {}
+
+    private record Sheet(Identifier texture, int width, int height, boolean animated) {
+        static Optional<int[]> frame(ResourceManager manager, Identifier texture) {
+            return ThemeTextures.frameSize(
+                    manager, texture, problem -> LOGGER.warn("Divider texture {} won't animate: {}", texture, problem));
+        }
+
+        static Sheet of(Identifier texture, int[] size, Optional<int[]> fitting) {
+            return fitting.map(frame -> new Sheet(ownId("divider_frames/", texture), frame[0], frame[1], true))
+                    .orElseGet(() -> new Sheet(texture, size[0], size[1], false));
+        }
+
+        /** A theme releases its own animated textures, so a divider's frames need an id no theme can name. */
+        private static Identifier ownId(String folder, Identifier texture) {
+            return QuestAddons.id(folder + texture.getNamespace() + "/" + texture.getPath());
+        }
+    }
 
     public static void register(IEventBus modBus) {
         modBus.addListener((AddClientReloadListenersEvent event) ->
@@ -66,21 +94,43 @@ public final class DividerDesigns extends SimplePreparableReloadListener<Map<Ide
     }
 
     @Override
-    protected Map<Identifier, DividerDesign> prepare(ResourceManager manager, ProfilerFiller profiler) {
+    protected Prepared prepare(ResourceManager manager, ProfilerFiller profiler) {
         List<DividerDesign> loaded = new ArrayList<>();
+        Map<Identifier, Identifier> animated = new HashMap<>();
         manager.listResources(FOLDER, file -> file.getPath().endsWith(JSON))
-                .forEach((file, resource) -> load(manager, file, resource).ifPresent(loaded::add));
+                .forEach((file, resource) ->
+                        load(manager, file, resource, animated).ifPresent(loaded::add));
         loaded.sort(Comparator.comparing(DividerDesign::id));
         Map<Identifier, DividerDesign> out = new LinkedHashMap<>();
         out.put(LINE_ID, LINE);
         loaded.forEach(design -> out.putIfAbsent(design.id(), design));
-        return Collections.unmodifiableMap(out);
+        return new Prepared(Collections.unmodifiableMap(out), animated);
     }
 
     @Override
-    protected void apply(Map<Identifier, DividerDesign> prepared, ResourceManager manager, ProfilerFiller profiler) {
-        designs = prepared;
+    protected void apply(Prepared prepared, ResourceManager manager, ProfilerFiller profiler) {
+        prepared.animated().forEach(ThemeTextures::registerFrames);
+        designs = prepared.designs();
         TEXTURES.clear();
+    }
+
+    public static DividerDesign byId(String id, boolean animate) {
+        DividerDesign design = byId(id);
+        if (animate || design.animation().isEmpty()) {
+            return design;
+        }
+        Identifier source = design.animation().get();
+        Identifier still = Sheet.ownId("divider_stills/", source);
+        ThemeTextures.registerStill(still, source);
+        return new DividerDesign(
+                design.id(),
+                still,
+                design.textureWidth(),
+                design.textureHeight(),
+                design.ruler(),
+                design.middle(),
+                design.section(),
+                design.animation());
     }
 
     private static DividerDesign fromTexture(String raw) {
@@ -89,44 +139,54 @@ public final class DividerDesigns extends SimplePreparableReloadListener<Map<Ide
         if (texture == null) {
             return LINE;
         }
-        Optional<int[]> size = TextureSize.png(Minecraft.getInstance().getResourceManager(), texture);
+        ResourceManager manager = Minecraft.getInstance().getResourceManager();
+        Optional<int[]> size = TextureSize.png(manager, texture);
         if (size.isEmpty()) {
             LOGGER.warn("Divider texture {} is missing or not a PNG", texture);
             return LINE;
         }
-        int width = size.get()[0];
-        int height = size.get()[1];
-        DividerDesign.Part part = DividerTag.textureRegion(raw)
-                .map(region -> new DividerDesign.Part(region[0], region[1], region[2], region[3]))
-                .orElse(new DividerDesign.Part(0, 0, width, height));
-        if (!part.fits(width, height)) {
-            LOGGER.warn("Divider texture region {} reaches outside its {}x{} texture", raw, width, height);
+        Optional<DividerDesign.Part> region = DividerTag.textureRegion(raw)
+                .map(corner -> new DividerDesign.Part(corner[0], corner[1], corner[2], corner[3]));
+        Optional<int[]> fitting = Sheet.frame(manager, texture)
+                .filter(frame ->
+                        region.map(part -> part.fits(frame[0], frame[1])).orElse(true));
+        Sheet sheet = Sheet.of(texture, size.get(), fitting);
+        DividerDesign.Part part = region.orElse(new DividerDesign.Part(0, 0, sheet.width(), sheet.height()));
+        if (!part.fits(sheet.width(), sheet.height())) {
+            LOGGER.warn(
+                    "Divider texture region {} reaches outside its {}x{} texture", raw, sheet.width(), sheet.height());
             return LINE;
+        }
+        if (sheet.animated()) {
+            ThemeTextures.registerFrames(sheet.texture(), texture);
         }
         return new DividerDesign(
                 texture,
-                texture,
-                width,
-                height,
+                sheet.texture(),
+                sheet.width(),
+                sheet.height(),
                 Optional.of(part),
                 Optional.of(part),
-                Optional.of(DividerDesign.Section.of(part)));
+                Optional.of(DividerDesign.Section.of(part)),
+                sheet.animated() ? Optional.of(texture) : Optional.empty());
     }
 
-    private static Optional<DividerDesign> load(ResourceManager manager, Identifier file, Resource resource) {
+    private static Optional<DividerDesign> load(
+            ResourceManager manager, Identifier file, Resource resource, Map<Identifier, Identifier> animated) {
         String path = file.getPath();
         Identifier id = Identifier.fromNamespaceAndPath(
                 file.getNamespace(), path.substring(FOLDER.length() + 1, path.length() - JSON.length()));
-        DividerDesign.Definition definition;
+        DividerDesign.Definition parsed;
         try (Reader reader = resource.openAsReader()) {
             JsonElement json = JsonParser.parseReader(reader);
-            definition = DividerDesign.Definition.CODEC
+            parsed = DividerDesign.Definition.CODEC
                     .parse(JsonOps.INSTANCE, json)
                     .getOrThrow(IllegalArgumentException::new);
         } catch (Exception e) {
             LOGGER.warn("Skipping divider design {}: {}", id, e.getMessage());
             return Optional.empty();
         }
+        DividerDesign.Definition definition = parsed;
         if (definition.ruler().isEmpty()
                 && definition.middle().isEmpty()
                 && definition.section().isEmpty()) {
@@ -142,15 +202,11 @@ public final class DividerDesigns extends SimplePreparableReloadListener<Map<Ide
             LOGGER.warn("Skipping divider design {}: texture {} is missing or not a PNG", id, texture);
             return Optional.empty();
         }
-        int width = size.get()[0];
-        int height = size.get()[1];
-        boolean fits = definition.ruler().map(part -> part.fits(width, height)).orElse(true)
-                && definition.middle().map(part -> part.fits(width, height)).orElse(true)
-                && definition
-                        .section()
-                        .map(section -> section.fits(width, height))
-                        .orElse(true);
-        if (!fits) {
+        Optional<int[]> frames = Sheet.frame(manager, texture);
+        Sheet sheet = Sheet.of(texture, size.get(), frames.filter(frame -> fits(definition, frame[0], frame[1])));
+        int width = sheet.width();
+        int height = sheet.height();
+        if (!fits(definition, width, height)) {
             LOGGER.warn(
                     "Skipping divider design {}: a part reaches outside its {}x{} texture, or a section's caps fill it",
                     id,
@@ -158,7 +214,28 @@ public final class DividerDesigns extends SimplePreparableReloadListener<Map<Ide
                     height);
             return Optional.empty();
         }
+        if (sheet.animated()) {
+            animated.put(sheet.texture(), texture);
+        } else if (frames.isPresent()) {
+            LOGGER.warn("Divider design {} stays still: a part reaches outside one frame of {}", id, texture);
+        }
         return Optional.of(new DividerDesign(
-                id, texture, width, height, definition.ruler(), definition.middle(), definition.section()));
+                id,
+                sheet.texture(),
+                width,
+                height,
+                definition.ruler(),
+                definition.middle(),
+                definition.section(),
+                sheet.animated() ? Optional.of(texture) : Optional.empty()));
+    }
+
+    private static boolean fits(DividerDesign.Definition definition, int width, int height) {
+        return definition.ruler().map(part -> part.fits(width, height)).orElse(true)
+                && definition.middle().map(part -> part.fits(width, height)).orElse(true)
+                && definition
+                        .section()
+                        .map(section -> section.fits(width, height))
+                        .orElse(true);
     }
 }

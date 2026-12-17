@@ -24,7 +24,6 @@ public class FlatField extends TextBox {
     @Nullable
     private Component tooltipBody;
 
-    private boolean syncing;
     private String lastText = "";
 
     public FlatField(Panel parent) {
@@ -67,9 +66,8 @@ public class FlatField extends TextBox {
     }
 
     public void force(String text) {
-        syncing = true;
         setText(text, false);
-        syncing = false;
+        lastText = getText();
         if (!isFocused()) {
             moveCursorToStart(false);
         }
@@ -78,11 +76,9 @@ public class FlatField extends TextBox {
     @Override
     public void onTextChanged() {
         String text = getText();
-        if (!syncing && !text.equals(lastText)) {
+        if (!text.equals(lastText)) {
             lastText = text;
             onChange.accept(text);
-        } else if (syncing) {
-            lastText = text;
         }
     }
 

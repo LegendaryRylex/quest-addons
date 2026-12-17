@@ -105,6 +105,7 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation 'de.marhali:json5-java:3.0.0'
 }
 
 test {

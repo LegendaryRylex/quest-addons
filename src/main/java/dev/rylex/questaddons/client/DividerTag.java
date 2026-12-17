@@ -2,6 +2,7 @@ package dev.rylex.questaddons.client;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
@@ -18,6 +19,8 @@ public record DividerTag(
         int flip,
         int scale,
         int sections,
+        boolean rulerAnimate,
+        boolean middleAnimate,
         Side left,
         Side right) {
     public static final String NAMESPACE = "questaddons";
@@ -40,6 +43,8 @@ public record DividerTag(
             0,
             1,
             0,
+            true,
+            true,
             Side.SAME_AS_BOTH,
             Side.SAME_AS_BOTH);
 
@@ -64,6 +69,7 @@ public record DividerTag(
     }
 
     private static final String TAG = "@divider";
+    private static final Set<String> OFF = Set.of("false", "no", "off");
     private static final Pattern ID = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
     private static final Pattern TEXTURE =
             Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+\\.png(#\\d{1,4},\\d{1,4},\\d{1,4},\\d{1,4})?");
@@ -112,6 +118,9 @@ public record DividerTag(
             case "flip" -> withFlip(parseFlip(value));
             case "scale" -> parseInt(value).map(this::withScale).orElse(this);
             case "sections" -> parseInt(value).map(this::withSections).orElse(this);
+            case "animate" -> withAnimate(!OFF.contains(value));
+            case "ruler_animate" -> withRulerAnimate(!OFF.contains(value));
+            case "middle_animate" -> withMiddleAnimate(!OFF.contains(value));
             default -> this;
         };
     }
@@ -216,6 +225,8 @@ public record DividerTag(
                 flip,
                 scale,
                 sections,
+                rulerAnimate,
+                middleAnimate,
                 left,
                 right);
     }
@@ -317,6 +328,38 @@ public record DividerTag(
                 DividerLayout.clampSections(next));
     }
 
+    public DividerTag withAnimate(boolean next) {
+        return withAnimate(next, next);
+    }
+
+    public DividerTag withRulerAnimate(boolean next) {
+        return withAnimate(next, middleAnimate);
+    }
+
+    public DividerTag withMiddleAnimate(boolean next) {
+        return withAnimate(rulerAnimate, next);
+    }
+
+    private DividerTag withAnimate(boolean nextRuler, boolean nextMiddle) {
+        return new DividerTag(
+                design,
+                align,
+                width,
+                spacing,
+                color,
+                ruler,
+                rulerColor,
+                middle,
+                middleColor,
+                flip,
+                scale,
+                sections,
+                nextRuler,
+                nextMiddle,
+                left,
+                right);
+    }
+
     public DividerTag withSide(boolean isLeft, UnaryOperator<Side> change) {
         return new DividerTag(
                 design,
@@ -331,6 +374,8 @@ public record DividerTag(
                 flip,
                 scale,
                 sections,
+                rulerAnimate,
+                middleAnimate,
                 isLeft ? change.apply(left) : left,
                 isLeft ? right : change.apply(right));
     }
@@ -409,6 +454,13 @@ public record DividerTag(
         }
         if (sections != DEFAULT.sections) {
             out.append(" sections:").append(sections);
+        }
+        if (!rulerAnimate && !middleAnimate) {
+            out.append(" animate:false");
+        } else if (!rulerAnimate) {
+            out.append(" ruler_animate:false");
+        } else if (!middleAnimate) {
+            out.append(" middle_animate:false");
         }
         appendSide(out, "left_", left);
         appendSide(out, "right_", right);

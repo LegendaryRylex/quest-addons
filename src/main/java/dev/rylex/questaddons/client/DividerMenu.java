@@ -131,18 +131,14 @@ public final class DividerMenu extends ModalPanel {
                         "color",
                         () -> colorName(value.color(), false),
                         (row, button) -> pickColor(row, value.color(), value::withColor, false)),
-                new Row(
-                        this,
-                        "split",
-                        () -> split ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF,
-                        (row, button) -> {
-                            split = !split;
-                            if (!split) {
-                                value = value.withSide(true, current -> DividerTag.Side.SAME_AS_BOTH)
-                                        .withSide(false, current -> DividerTag.Side.SAME_AS_BOTH);
-                            }
-                            refreshWidgets();
-                        }),
+                new Row(this, "split", () -> onOff(split), (row, button) -> {
+                    split = !split;
+                    if (!split) {
+                        value = value.withSide(true, current -> DividerTag.Side.SAME_AS_BOTH)
+                                .withSide(false, current -> DividerTag.Side.SAME_AS_BOTH);
+                    }
+                    refreshWidgets();
+                }),
                 new Row(
                         this,
                         "ruler",
@@ -197,6 +193,12 @@ public final class DividerMenu extends ModalPanel {
                                                 nextFlip(value.rulerFlip(scope == 1), button) ^ value.flip()))))
                         .when(() -> split),
                 new Row(
+                                this,
+                                "ruler_animate",
+                                () -> onOff(value.rulerAnimate()),
+                                (row, button) -> set(value.withRulerAnimate(!value.rulerAnimate())))
+                        .when(() -> render().rulerAnimated()),
+                new Row(
                         this,
                         "middle",
                         () -> sourceName(value.middle(), false),
@@ -213,6 +215,12 @@ public final class DividerMenu extends ModalPanel {
                         "middle_color",
                         () -> colorName(value.middleColor(), false),
                         (row, button) -> pickColor(row, value.middleColor(), value::withMiddleColor, false)),
+                new Row(
+                                this,
+                                "middle_animate",
+                                () -> onOff(value.middleAnimate()),
+                                (row, button) -> set(value.withMiddleAnimate(!value.middleAnimate())))
+                        .when(() -> render().middleAnimated()),
                 new Row(
                         this,
                         "flip",
@@ -237,6 +245,10 @@ public final class DividerMenu extends ModalPanel {
         menu.alignWidgets();
     }
 
+    private static Component onOff(boolean on) {
+        return on ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+    }
+
     private static int nextFlip(int flip, MouseButton button) {
         return Math.floorMod(flip + step(button), FLIPS.length);
     }
@@ -250,8 +262,15 @@ public final class DividerMenu extends ModalPanel {
     }
 
     private void set(DividerTag next) {
-        value = next;
-        alignWidgets();
+        List<Row> before = visibleRows();
+        DividerRender shown = DividerRender.of(next);
+        value = next.withRulerAnimate(next.rulerAnimate() || !shown.rulerAnimated())
+                .withMiddleAnimate(next.middleAnimate() || !shown.middleAnimated());
+        if (before.equals(visibleRows())) {
+            alignWidgets();
+        } else {
+            refreshWidgets();
+        }
     }
 
     private void finish(boolean accepted) {

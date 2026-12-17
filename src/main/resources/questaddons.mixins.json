@@ -4,6 +4,7 @@
   "package": "dev.rylex.questaddons.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BaseQuestFileEnchantmentOrderMixin",
     "ItemTaskBucketRecipesMixin"
   ],
   "client": [
@@ -16,6 +17,7 @@
     "ChapterImageButtonMixin",
     "ChapterPanelAccessor",
     "ChapterPanelMixin",
+    "ConfirmationModalEnterMixin",
     "EnumConfigOptionMenuMixin",
     "DropDownMenuModSearchMixin",
     "ExpandChaptersButtonMixin",

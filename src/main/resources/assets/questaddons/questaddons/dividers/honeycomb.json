@@ -3,11 +3,11 @@
   "ruler": {
     "x": 0,
     "y": 0,
-    "width": 6,
+    "width": 12,
     "height": 5
   },
   "middle": {
-    "x": 6,
+    "x": 12,
     "y": 0,
     "width": 15,
     "height": 11
@@ -15,7 +15,7 @@
   "section": {
     "x": 0,
     "y": 11,
-    "width": 24,
+    "width": 46,
     "height": 5,
     "left": 1,
     "right": 1

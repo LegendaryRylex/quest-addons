@@ -26,14 +26,16 @@ import org.jetbrains.annotations.Nullable;
 final class AnimatedThemeTexture extends ReloadableTexture implements TickableTexture {
     private record Layout(FrameSize size, AnimationFrames frames) {}
 
+    private final boolean moving;
     private @Nullable NativeImage sheet;
     private Layout layout = new Layout(new FrameSize(1, 1), AnimationFrames.still());
     private volatile Layout loaded = layout;
     private int ticks;
     private int shown;
 
-    AnimatedThemeTexture(Identifier location) {
+    AnimatedThemeTexture(Identifier location, boolean moving) {
         super(location);
+        this.moving = moving;
     }
 
     @Override
@@ -86,12 +88,12 @@ final class AnimatedThemeTexture extends ReloadableTexture implements TickableTe
                 1);
         textureView = device.createTextureView(texture);
         ticks = 0;
-        upload(layout.frames().at(0));
+        upload(moving ? layout.frames().at(0) : 0);
     }
 
     @Override
     public void tick() {
-        if (layout.frames().duration() <= 1 || Minecraft.getInstance().screen == null) {
+        if (!moving || layout.frames().duration() <= 1 || Minecraft.getInstance().screen == null) {
             return;
         }
         ticks = (ticks + 1) % layout.frames().duration();

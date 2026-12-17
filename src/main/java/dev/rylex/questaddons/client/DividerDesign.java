@@ -20,7 +20,8 @@ public record DividerDesign(
         int textureHeight,
         Optional<Part> ruler,
         Optional<Part> middle,
-        Optional<Section> section) {
+        Optional<Section> section,
+        Optional<Identifier> animation) {
 
     public record Part(int x, int y, int width, int height) {
         public static final Codec<Part> CODEC = RecordCodecBuilder.create(instance -> instance.group(
