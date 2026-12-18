@@ -130,10 +130,10 @@ public final class FloatingQuestPanel extends ViewQuestPanel {
 
     private void applyPosition() {
         int left = DependencyPanels.leftExtent(this);
-        int groupHeight = Math.max(height, DependencyPanels.height(this));
         int right = DependencyPanels.rightExtent(this);
         floatX = Mth.clamp(floatX, left, Math.max(left, screen.width - width - right));
-        floatY = Mth.clamp(floatY, 0, Math.max(0, screen.height - groupHeight));
+        floatY = Mth.clamp(floatY, 0, Math.max(0, screen.height - height));
         setPos(floatX, floatY);
+        DependencyPanels.place(this);
     }
 }

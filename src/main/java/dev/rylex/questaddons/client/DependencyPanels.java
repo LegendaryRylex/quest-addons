@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public final class DependencyPanels {
@@ -52,6 +53,7 @@ public final class DependencyPanels {
     private static final int MAX_WIDTH = 170;
     private static final int CHECK_INTERVAL = 10;
     private static final int MIN_HEIGHT = 60;
+    private static final int SCREEN_MARGIN = 5;
     private static final Map<ViewQuestPanel, State> STATES = new WeakHashMap<>();
 
     private DependencyPanels() {}
@@ -186,10 +188,7 @@ public final class DependencyPanels {
         boolean both = state.side(Side.DEPENDENCIES).expanded && state.side(Side.DEPENDANTS).expanded;
         int room = view.getParent().width - view.width - (both ? GAP * 2 : GAP) - 10;
         int width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, both ? room / 2 : room));
-        int maxHeight = (view.getParent().height - 10) * 2 / 3;
-        if (view instanceof FloatingQuestPanel) {
-            maxHeight = Math.min(maxHeight, view.getParent().height - view.posY - 5);
-        }
+        int maxHeight = (view.getParent().height - SCREEN_MARGIN * 2) * 2 / 3;
 
         int tallest = view.height;
         for (Side side : Side.values()) {
@@ -218,6 +217,26 @@ public final class DependencyPanels {
             int parentWidth = view.getParent().width;
             int parentHeight = view.getParent().height;
             view.setPos(left + (parentWidth - view.width - left - right) / 2, (parentHeight - tallest) / 2);
+        }
+        place(view);
+    }
+
+    public static void place(ViewQuestPanel view) {
+        State state = STATES.get(view);
+        if (state == null) {
+            return;
+        }
+
+        int screenHeight = view.getParent().height;
+        for (SideState sideState : state.sides.values()) {
+            QuestDependencyPanel panel = sideState.panel;
+            if (panel == null) {
+                continue;
+            }
+
+            int minY = SCREEN_MARGIN - view.posY;
+            int maxY = screenHeight - SCREEN_MARGIN - panel.height - view.posY;
+            panel.setPos(panel.posX, Mth.clamp(0, minY, Math.max(minY, maxY)));
         }
     }
 
@@ -275,17 +294,6 @@ public final class DependencyPanels {
     public static int rightExtent(ViewQuestPanel view) {
         QuestDependencyPanel panel = panel(view, Side.DEPENDANTS);
         return panel == null ? 0 : panel.width + GAP;
-    }
-
-    public static int height(ViewQuestPanel view) {
-        int height = 0;
-        for (Side side : Side.values()) {
-            QuestDependencyPanel panel = panel(view, side);
-            if (panel != null) {
-                height = Math.max(height, panel.height);
-            }
-        }
-        return height;
     }
 
     static boolean isSatisfied(Quest quest, @Nullable TeamData data, QuestObject object, Side side) {
