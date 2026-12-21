@@ -104,7 +104,6 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 ## FTB Quests fixes
 
-- **Quest keys over chapter images.** Force complete, reset, delete and the other quest keys act on the quest under the cursor, not on a chapter image behind it.
 - **Change Size for all on quest links.** A selected quest link takes the new size itself, instead of passing it to the quest it links to.
 - **Change Size for all on big selections.** Every selected quest keeps its new size, not only the first 32.
 - **Selections holding a chapter image.** The quest book no longer crashes when it reopens with a chapter image in the selection.

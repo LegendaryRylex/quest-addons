@@ -1,7 +1,6 @@
 package dev.rylex.questaddons.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
 import dev.ftb.mods.ftblibrary.ui.GuiHelper;
@@ -9,10 +8,8 @@ import dev.ftb.mods.ftblibrary.ui.Theme;
 import dev.ftb.mods.ftblibrary.ui.Widget;
 import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
-import dev.ftb.mods.ftbquests.client.gui.quests.QuestButton;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.net.EditObjectMessage;
-import dev.ftb.mods.ftbquests.quest.ChapterImage;
 import dev.ftb.mods.ftbquests.quest.Movable;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.rylex.questaddons.client.BoxSelectState;
@@ -32,19 +29,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class QuestScreenMixin {
     @Shadow
     abstract Optional<Movable> getHoveredObject();
-
-    @ModifyReturnValue(method = "getHoveredObject", at = @At("RETURN"))
-    private Optional<Movable> questaddons$questOverImage(Optional<Movable> original) {
-        if (original.isEmpty() || !(original.get() instanceof ChapterImage)) {
-            return original;
-        }
-        for (Widget widget : ((QuestScreen) (Object) this).questPanel.getWidgets()) {
-            if (widget instanceof QuestButton button && widget.isMouseOver()) {
-                return Optional.of(button.moveAndDeleteFocus());
-            }
-        }
-        return original;
-    }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void questaddons$toggleHoveredQuestOptional(Key key, CallbackInfoReturnable<Boolean> cir) {
