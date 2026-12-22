@@ -69,7 +69,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 - **Skip confirmations.** Hold Shift to skip any confirmation screen, or press Enter to accept one.
 - **Toggle Optional.** Hover a task or quest and press the key to make it optional or required.
 - **Split View.** Open a second chapter side by side or stacked, with both halves editable, from the Split View side button (right-click to stack) or its keys. It stays open through a trip to the recipe viewer.
-- **Give Smart Filter.** Right-click a quest to get an FTB Filter System smart filter matching its item tasks. From your inventory, the Smart Filter key matches your hotbar, or your whole inventory with Shift.
+- **Give Smart Filter.** Right-click a quest to get an FTB Filter System smart filter matching its item tasks. The Smart Filter key does the same for the open quest.
 
 ### Commands
 
@@ -118,7 +118,7 @@ Set them in Controls under Quest Addons. Editing keys need edit mode.
 | Box Select | Left Shift | Hold and drag to select quests, as the middle mouse button does. |
 | Move Selection | Left Shift | Hold and click a quest or chapter image to move the selection. |
 | Toggle Optional | O | Makes the task or quest under the cursor optional or required. |
-| Smart Filter | Numpad + | Gives a smart filter for the open quest, or for your hotbar from the inventory. |
+| Smart Filter | Numpad + | Gives a smart filter for the open quest. |
 | Split View | Numpad / | Opens a second chapter side by side. Press again to close. |
 | Split View Stacked | Alt + Numpad / | Opens a second chapter above the current one. |
 | Theme Editor | None | Opens or closes the theme editor in the quest book. |

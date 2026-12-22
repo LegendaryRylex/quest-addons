@@ -206,8 +206,6 @@
   "questaddons.smart_filter.given": "Smart Filter",
   "questaddons.smart_filter.given_detail": "Matches any of %s entries",
   "questaddons.smart_filter.no_items": "This quest has no item tasks",
-  "questaddons.smart_filter.no_hotbar_items": "No items in the hotbar",
-  "questaddons.smart_filter.no_inventory_items": "No items in the inventory",
   "questaddons.smart_filter.needs_editor": "Needs quest editing permission",
   "questaddons.server.client_only": "Client Only is on in questaddons-client.toml",
   "questaddons.server.missing": "Needs Quest Addons on the server",
