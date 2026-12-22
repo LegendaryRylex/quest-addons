@@ -44,7 +44,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="ftbfiltersystem"
 type="optional"
-versionRange="[0,)"
+versionRange="${ftb_filter_system_version_range}"
 ordering="NONE"
 side="BOTH"
 

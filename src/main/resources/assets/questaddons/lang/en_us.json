@@ -108,8 +108,6 @@
   "questaddons.smart_filter.given": "Smart Filter",
   "questaddons.smart_filter.given_detail": "Matches any of %s entries",
   "questaddons.smart_filter.no_items": "This quest has no item tasks",
-  "questaddons.smart_filter.no_hotbar_items": "No items in the hotbar",
-  "questaddons.smart_filter.no_inventory_items": "No items in the inventory",
   "questaddons.smart_filter.mod_missing": "FTB Filter System is not installed",
   "questaddons.gui.view_dependencies.highlight": "Right-click to pop the window out and highlight dependencies in the book",
   "questaddons.gui.view_dependencies.unhighlight": "Right-click to stop highlighting",

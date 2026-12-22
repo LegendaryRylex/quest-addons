@@ -27,7 +27,7 @@ public final class SmartFilter {
         return Optional.empty();
     }
 
-    public static boolean give(Collection<String> terms, String noItemsKey) {
+    public static boolean give(Collection<String> terms) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.getConnection() == null) {
             return false;
@@ -40,7 +40,7 @@ public final class SmartFilter {
             return failed("questaddons.smart_filter.needs_editor");
         }
         if (terms.isEmpty()) {
-            return failed(noItemsKey);
+            return failed("questaddons.smart_filter.no_items");
         }
 
         Optional<ItemStack> filter = FilterSystemCompat.orFilterOf(terms);

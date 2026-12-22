@@ -19,7 +19,7 @@ public final class SmartFilterFromQuest {
     private SmartFilterFromQuest() {}
 
     public static boolean give(Quest quest) {
-        return SmartFilter.give(taskTerms(quest), "questaddons.smart_filter.no_items");
+        return SmartFilter.give(taskTerms(quest));
     }
 
     public static void insertInto(List<ContextMenuItem> menu, Quest quest) {
