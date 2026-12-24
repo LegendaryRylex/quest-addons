@@ -14,11 +14,12 @@ import dev.ftb.mods.ftbquests.client.FTBQuestsClient;
 import dev.ftb.mods.ftbquests.client.gui.CustomToast;
 import dev.ftb.mods.ftbquests.client.gui.MultilineTextEditorScreen;
 import dev.rylex.questaddons.client.ComponentJson;
+import dev.rylex.questaddons.client.CustomSnippet;
+import dev.rylex.questaddons.client.CustomSnippetStore;
 import dev.rylex.questaddons.client.DescriptionEditor;
 import dev.rylex.questaddons.client.DescriptionInsert;
 import dev.rylex.questaddons.client.DescriptionJsonFixer;
 import dev.rylex.questaddons.client.DescriptionPreview;
-import dev.rylex.questaddons.client.DescriptionSnippet;
 import dev.rylex.questaddons.client.EditorButton;
 import dev.rylex.questaddons.client.ElementInsertion;
 import dev.rylex.questaddons.client.FixerRules;
@@ -31,6 +32,8 @@ import dev.rylex.questaddons.client.PerLineWrap;
 import dev.rylex.questaddons.client.PreviewLayout;
 import dev.rylex.questaddons.client.PreviewTargets;
 import dev.rylex.questaddons.client.QuestWidth;
+import dev.rylex.questaddons.client.SnippetCapturePrompt;
+import dev.rylex.questaddons.client.SnippetDialog;
 import dev.rylex.questaddons.client.ToolbarElements;
 import dev.rylex.questaddons.client.TypedCharGuard;
 import java.util.List;
@@ -46,6 +49,7 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -97,8 +101,12 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     @Unique
     private double questaddons$savedScroll;
 
+    @Unique
+    private SnippetCapturePrompt questaddons$capturePrompt;
+
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void questaddons$createPreview(CallbackInfo ci) {
+    private void questaddons$onOpen(CallbackInfo ci) {
+        CustomSnippetStore.load();
         PreviewTargets.Target target = PreviewTargets.find(config);
         if (target == null) {
             return;
@@ -127,6 +135,8 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
             questaddons$preview.setPosAndSize(
                     2 + textWidth + SCROLL_ROOM + PreviewLayout.GAP, top, previewWidth, height);
         }
+        questaddons$capturePrompt()
+                .setPosAndSize(toolbarPanel.posX, toolbarPanel.posY, toolbarPanel.width, toolbarPanel.height);
         ((PanelAccessor) textBoxPanel).questaddons$setContentHeight(-1);
         textBox.seekCursor(
                 Whence.ABSOLUTE,
@@ -173,8 +183,21 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
         return questaddons$previewShown() ? List.of(questaddons$preview) : List.of();
     }
 
+    @Override
+    public SnippetCapturePrompt questaddons$capturePrompt() {
+        if (questaddons$capturePrompt == null) {
+            questaddons$capturePrompt = new SnippetCapturePrompt(outerPanel);
+        }
+        return questaddons$capturePrompt;
+    }
+
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void questaddons$handleKeys(Key key, CallbackInfoReturnable<Boolean> cir) {
+        BaseScreen screen = (BaseScreen) (Object) this;
+        if (screen.getTopModalPanel().orElse(null) instanceof SnippetDialog dialog) {
+            cir.setReturnValue(dialog.editorKeyPressed(key));
+            return;
+        }
         if (key.esc() && questaddons$insertContext != null && questaddons$insertContext.dismissPrompt()) {
             cir.setReturnValue(true);
             return;
@@ -182,16 +205,43 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
         if (questaddons$insertContext != null && questaddons$insertContext.overlayOpen()) {
             return;
         }
-        toolbarPanel.getWidgets().stream()
+        boolean capturing = questaddons$capturePrompt().waiting();
+        boolean enter = key.enter() || key.is(GLFW.GLFW_KEY_KP_ENTER);
+        if (capturing && !screen.anyModalPanelOpen() && (key.esc() || enter)) {
+            if (key.esc()) {
+                questaddons$capturePrompt().stop();
+            } else if (textBox.hasSelection()) {
+                questaddons$openSnippetDialog(textBox.getSelectedText());
+            }
+            cir.setReturnValue(true);
+            return;
+        }
+        Optional<EditorButton> pressed = toolbarPanel.getWidgets().stream()
                 .filter(EditorButton.class::isInstance)
                 .map(EditorButton.class::cast)
                 .filter(button -> button.pressedBy(key))
-                .findFirst()
-                .ifPresent(button -> {
-                    button.onClicked(MouseButton.LEFT);
-                    TypedCharGuard.swallowNextChar();
-                    cir.setReturnValue(true);
-                });
+                .findFirst();
+        if (pressed.isPresent()) {
+            pressed.get().onClicked(MouseButton.LEFT);
+            TypedCharGuard.swallowNextChar();
+            cir.setReturnValue(true);
+            return;
+        }
+        if (capturing || screen.anyModalPanelOpen()) {
+            return;
+        }
+        CustomSnippetStore.match(key).map(CustomSnippet::text).ifPresent(text -> {
+            questaddons$addSnippet(text);
+            TypedCharGuard.swallowNextChar();
+            cir.setReturnValue(true);
+        });
+    }
+
+    @Unique
+    private void questaddons$openSnippetDialog(String text) {
+        questaddons$capturePrompt().stop();
+        textBox.setFocused(false);
+        new SnippetDialog((BaseScreen) (Object) this, text, () -> textBox.setFocused(true)).open();
     }
 
     @Override
@@ -265,9 +315,22 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     }
 
     @Override
-    public void questaddons$addSnippet(DescriptionSnippet snippet) {
-        textBox.insertText(snippet.text() + (textBox.hasSelection() ? textBox.getSelectedText() : ""));
+    public void questaddons$addSnippet(String text) {
+        textBox.insertText(text + (textBox.hasSelection() ? textBox.getSelectedText() : ""));
         textBox.setFocused(true);
+    }
+
+    @Override
+    public void questaddons$newSnippet() {
+        if (!CustomSnippetStore.writable()) {
+            return;
+        }
+        if (textBox.hasSelection()) {
+            questaddons$openSnippetDialog(textBox.getSelectedText());
+        } else {
+            questaddons$capturePrompt().start();
+            textBox.setFocused(true);
+        }
     }
 
     @Override

@@ -6,9 +6,9 @@ import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.rylex.questaddons.client.CustomSnippetMenu;
 import dev.rylex.questaddons.client.DescriptionEditor;
 import dev.rylex.questaddons.client.DescriptionInsert;
-import dev.rylex.questaddons.client.DescriptionSnippet;
 import dev.rylex.questaddons.client.EditorButton;
 import dev.rylex.questaddons.client.PreviewLayout;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
@@ -44,6 +44,9 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
     private static final int PREVIEW_ROOM = 18;
 
     @Unique
+    private static final int LABEL_PADDING = 8;
+
+    @Unique
     private final List<SimpleTextButton> questaddons$buttons = new ArrayList<>();
 
     @Unique
@@ -74,14 +77,7 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
                 Component.translatable("questaddons.gui.remove_json.tooltip.extra")));
         Arrays.stream(DescriptionInsert.values())
                 .forEach(insert -> questaddons$buttons.add(questaddons$insertButton(insert)));
-        Arrays.stream(DescriptionSnippet.values())
-                .forEach(snippet -> questaddons$buttons.add(new EditorButton(
-                        this,
-                        snippet.icon().withPadding(2),
-                        button -> ((DescriptionEditor) getGui()).questaddons$addSnippet(snippet),
-                        QuestAddonsKeys.snippet(snippet),
-                        snippet.title(),
-                        snippet.tooltip())));
+        questaddons$buttons.add(questaddons$customButton());
         questaddons$buttons.forEach(this::add);
         DescriptionEditor editor = (DescriptionEditor) getGui();
         questaddons$previewButton = null;
@@ -126,6 +122,26 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
                 });
     }
 
+    @Unique
+    private EditorButton questaddons$customButton() {
+        EditorButton custom = new EditorButton(
+                this,
+                Icon.empty(),
+                button -> CustomSnippetMenu.open(button, (DescriptionEditor) getGui()),
+                null,
+                Component.translatable("questaddons.gui.custom"),
+                Component.translatable("questaddons.gui.custom.tooltip"));
+        custom.setTitle(Component.translatable("questaddons.gui.custom"));
+        return custom;
+    }
+
+    @Unique
+    private int questaddons$widthOf(SimpleTextButton button) {
+        return button.getTitle().getString().isEmpty()
+                ? BUTTON_SIZE
+                : getGui().getTheme().getStringWidth(button.getTitle()) + LABEL_PADDING;
+    }
+
     /** Finds convert and undo by position, the last two left-aligned buttons, since FTB Quests moves them between releases. */
     @Inject(method = "alignWidgets", at = @At("TAIL"))
     private void questaddons$placeButtons(CallbackInfo ci) {
@@ -141,14 +157,16 @@ public abstract class MultilineTextEditorToolbarMixin extends Panel {
 
         Widget convert = leftAligned.get(leftAligned.size() - 2);
         Widget undo = leftAligned.getLast();
-        int shift = questaddons$buttons.size() * BUTTON_SIZE;
+        int shift =
+                questaddons$buttons.stream().mapToInt(this::questaddons$widthOf).sum();
         int previewRoom = questaddons$previewButton != null ? PREVIEW_ROOM : 0;
         boolean oneRow = undo.getPosX() + shift + BUTTON_SIZE + CANCEL_ROOM + previewRoom <= width;
         int x = oneRow ? convert.getPosX() + BUTTON_SIZE : SECOND_ROW_X;
         int y = oneRow ? 1 : ROW_HEIGHT + 1;
         for (SimpleTextButton button : questaddons$buttons) {
-            button.setPosAndSize(x, y, BUTTON_SIZE, BUTTON_SIZE);
-            x += BUTTON_SIZE;
+            int buttonWidth = questaddons$widthOf(button);
+            button.setPosAndSize(x, y, buttonWidth, BUTTON_SIZE);
+            x += buttonWidth;
         }
         if (oneRow) {
             undo.setPos(undo.getPosX() + shift, undo.getPosY());

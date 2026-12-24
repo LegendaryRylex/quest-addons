@@ -13,7 +13,11 @@ public interface DescriptionEditor {
 
     void questaddons$insert(DescriptionInsert insert, int anchorX, int anchorY, boolean fresh);
 
-    void questaddons$addSnippet(DescriptionSnippet snippet);
+    void questaddons$addSnippet(String text);
+
+    void questaddons$newSnippet();
+
+    SnippetCapturePrompt questaddons$capturePrompt();
 
     boolean questaddons$hasPreview();
 
