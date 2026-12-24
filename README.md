@@ -84,7 +84,7 @@ Adds new quest book features for players and editing tools for quest makers usin
 
 - **Insert buttons** for keybindings, command links, copy links, fonts, inline and side images, and GuideMe and Patchouli links. Links, tooltips and formatting wrap the selected text, even inside existing JSON text. A selection over several lines wraps each line on its own. Quest, GuideMe and Patchouli links come with a Go to hover.
 - **Fonts** come from a list that previews each one.
-- **Add Note and Add Tip** put `&eNote&r: ` or `&7&o` at the cursor.
+- **Custom** holds your own preset text entries. Highlight text in the editor to save it as an entry, give it an optional keybind, and put it back at the cursor from the menu or with its key.
 - **Search by mod.** Type `@` and a mod ID or name in a menu's search box to list only that mod's entries, as in JEI. Add more words to narrow it down, such as `@jei bookmark`.
 - **JSON Fixer**, next to Convert to JSON, repairs broken JSON text lines: brackets, commas, quotes, unquoted keys, colons typed inside a key's quotes, colour names, old event formats and more. It turns codes like `&d` or `&#FF8800` into JSON styles, says what it changed, and selects the first line it couldn't fix.
 - **JSON Remover**, next to the JSON Fixer, turns the JSON text lines under the cursor or selection back into plain text. Colours and styles become `&` codes, such as `&3` or `&l`, and links and hovers are dropped.
@@ -128,8 +128,6 @@ Set them in Controls under Quest Addons. Editing keys need edit mode.
 | Quest Review: Resume | R | Resumes the quest review, and reopens the quest book when it is closed. |
 | Quest Review: Next Quest | N | Moves the review to the next quest. |
 | Quest Review: Previous Quest | None | Moves the review back one quest. |
-| Description Editor: Add Note | Alt + N | Puts `&eNote&r: ` at the cursor. |
-| Description Editor: Add Tip | Alt + . | Puts `&7&o` at the cursor. |
 | Description Editor: Insert ... | Key Name Alt + K, Command Link Alt + C, Copy Link Alt + L, GuideMe Link Alt + G, Patchouli Link Alt + P, the rest None | Opens that insert button. |
 
 ## Settings

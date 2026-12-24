@@ -55,6 +55,11 @@ public final class EditorButton extends SimpleTextButton {
     }
 
     @Override
+    public boolean renderTitleInCenter() {
+        return true;
+    }
+
+    @Override
     public WidgetType getWidgetType() {
         return enabled ? super.getWidgetType() : WidgetType.DISABLED;
     }

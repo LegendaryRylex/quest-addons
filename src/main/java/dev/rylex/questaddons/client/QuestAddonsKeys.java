@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -47,12 +48,6 @@ public final class QuestAddonsKeys {
             "guideme", GLFW.GLFW_KEY_G,
             "patchouli", GLFW.GLFW_KEY_P);
 
-    private static final Map<DescriptionSnippet, KeyMapping> SNIPPETS = new EnumMap<>(DescriptionSnippet.class);
-
-    private static final Map<String, Integer> SNIPPET_DEFAULTS = Map.of(
-            "note", GLFW.GLFW_KEY_N,
-            "tip", GLFW.GLFW_KEY_PERIOD);
-
     private QuestAddonsKeys() {}
 
     private static KeyMapping unbound(String name) {
@@ -75,12 +70,6 @@ public final class QuestAddonsKeys {
         return key == null ? unbound(name) : bound(name, key, KeyModifier.ALT);
     }
 
-    private static KeyMapping snippetKey(DescriptionSnippet snippet) {
-        Integer key = SNIPPET_DEFAULTS.get(snippet.id());
-        String name = "add_" + snippet.id();
-        return key == null ? unbound(name) : bound(name, key, KeyModifier.ALT);
-    }
-
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
             event.register(BOX_SELECT);
@@ -95,9 +84,6 @@ public final class QuestAddonsKeys {
             Arrays.stream(DescriptionInsert.values())
                     .forEach(insert ->
                             event.register(INSERTS.computeIfAbsent(insert, available -> insertKey(available))));
-            Arrays.stream(DescriptionSnippet.values())
-                    .forEach(snippet ->
-                            event.register(SNIPPETS.computeIfAbsent(snippet, available -> snippetKey(available))));
         });
     }
 
@@ -105,8 +91,8 @@ public final class QuestAddonsKeys {
         return INSERTS.get(insert);
     }
 
-    public static @Nullable KeyMapping snippet(DescriptionSnippet snippet) {
-        return SNIPPETS.get(snippet);
+    public static Stream<KeyMapping> editorKeys() {
+        return Stream.concat(Stream.of(FIX_JSON, REMOVE_JSON), INSERTS.values().stream());
     }
 
     public static Optional<Component> hint(KeyMapping mapping) {

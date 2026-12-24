@@ -16,7 +16,11 @@ public interface DescriptionEditor {
 
     Optional<String> questaddons$cursorLine();
 
-    void questaddons$addSnippet(DescriptionSnippet snippet);
+    void questaddons$addSnippet(String text);
+
+    void questaddons$newSnippet();
 
     EditorButtonRow questaddons$buttonRow();
+
+    SnippetCapturePrompt questaddons$capturePrompt();
 }

@@ -15,6 +15,8 @@ public abstract class MultilineTextEditorOuterPanelMixin extends Panel {
 
     @Inject(method = "addWidgets", at = @At("TAIL"))
     private void questaddons$addButtonRow(CallbackInfo ci) {
-        add(((DescriptionEditor) getGui()).questaddons$buttonRow());
+        DescriptionEditor editor = (DescriptionEditor) getGui();
+        add(editor.questaddons$buttonRow());
+        add(editor.questaddons$capturePrompt());
     }
 }
